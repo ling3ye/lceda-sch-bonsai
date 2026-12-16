@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+node_modules/
+
+# 本机笔记和临时产物，不进仓库
+LOCAL-NOTES.md
+*.log
+/out/
+/tmp/
