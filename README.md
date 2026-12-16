@@ -19,7 +19,7 @@ CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供�
 
 ```text
 SKILL.md            触发词、流程、硬规则
-references/         外观规范、分块、分页、验收清单
+references/         外观规范、分块、分页、线宽分级、验收清单
 scripts/            eda / measure / pack / emit / lint
 tests/              排块算法的离线测试
 evals/              测试案例
