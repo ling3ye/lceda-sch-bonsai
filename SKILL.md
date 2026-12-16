@@ -1,9 +1,7 @@
 ---
 name: sch-beauty
-description: >-
-  让 AI 画出给人看的原理图：按功能分块、虚线框加左上角标题、按复杂度瀑布流排版、复杂时按功能分页。
-  用户提到原理图美化、原理图排版、原理图分块、模块框、瀑布流排版、原理图分页、schematic beautify、
-  schematic layout 时使用。只改表达，不改连接。
+agent_created: true
+description: "让 AI 画出给人看的原理图：按功能分块、虚线框加左上角标题、按复杂度瀑布流排版、复杂时按功能分页。用户提到原理图美化、原理图排版、原理图分块、模块框、瀑布流排版、原理图分页、schematic beautify、schematic layout 时使用。只改表达，不改连接。"
 ---
 
 # sch-beauty
