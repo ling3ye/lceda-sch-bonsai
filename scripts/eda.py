@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from pathlib import Path
 
 # 别人机器上路径不同，用环境变量覆盖
 CLI = os.environ.get(
@@ -18,11 +19,9 @@ CLI = os.environ.get(
     "/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro",
 )
 
-NOISE = "NODE_OPTIONs"
-
 
 def _run(args: list[str], timeout: int = 120) -> str:
-    """执行一条 CLI 命令，返回去掉噪音后的输出文本。
+    """执行一条 CLI 命令，保留原始标准输出供解析。
 
     必须清掉 ELECTRON_RUN_AS_NODE，否则客户端会被当成 node 解释器。
     """
@@ -30,20 +29,34 @@ def _run(args: list[str], timeout: int = 120) -> str:
     proc = subprocess.run(
         [CLI, *args], capture_output=True, text=True, env=env, timeout=timeout
     )
-    lines = [
-        line
-        for line in (proc.stdout + "\n" + proc.stderr).splitlines()
-        if NOISE not in line
-    ]
-    return "\n".join(lines).strip()
+    if proc.returncode:
+        raise ValueError(f"CLI 退出 {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}")
+    return proc.stdout
 
 
 def _first_json(text: str):
-    """从输出里取出第一个 JSON 对象。"""
-    start = text.find("{")
-    if start < 0:
-        raise ValueError(f"输出里没有 JSON：{text[:200]}")
-    return json.loads(text[start:])
+    """只接受一个顶层 CLI 信封，忽略前后日志，不能用嵌套 ok 掩盖失败。"""
+    decoder = json.JSONDecoder()
+    found = []
+    pos = 0
+    while (pos := text.find("{", pos)) >= 0:
+        try:
+            data, pos = decoder.raw_decode(text, pos)
+        except ValueError:
+            pos += 1
+            continue
+        if isinstance(data, dict) and isinstance(data.get("ok"), bool):
+            found.append(data)
+    if len(found) != 1:
+        raise ValueError(f"CLI 信封数量异常 {len(found)}")
+    return found[0]
+
+
+def query(args, timeout=20):
+    data = _first_json(_run(args, timeout))
+    if not data["ok"] or data.get("value") is None:
+        raise ValueError(f"CLI 未返回有效结果 {str(data.get('error'))[:300]}")
+    return data["value"]
 
 
 def doc_api(class_name: str | None = None,
@@ -69,12 +82,19 @@ def has_api(class_name: str, method_name: str) -> bool:
     return bool(result.get("ok")) and bool(result.get("value"))
 
 
-def invoke(session: str, code_path: str):
-    """在 EDA 里执行一段代码并取回返回值。
+def sessions():
+    rows = query(["session", "list"])
+    if not isinstance(rows, list):
+        raise ValueError("会话响应格式错误")
+    return [{"session": r["sessionId"], "path": r.get("path")} for r in rows
+            if isinstance(r, dict) and r.get("status") == "alive"]
 
-    尚未实现：invoke 的参数形式还没有在本机核实，先跑 `LCEDA-Pro invoke --help`。
-    """
-    raise NotImplementedError("invoke 尚未核实参数，未实现")
+
+def invoke(session: str, args: dict):
+    """仅运行随技能发布的只读脚本，不接受外部代码。"""
+    script = Path(__file__).with_name("capture.js")
+    return query(["invoke", "--session", session, "--code-file", str(script),
+                  "--args", json.dumps(args), "--timeout", "45000"], 50)
 
 
 if __name__ == "__main__":

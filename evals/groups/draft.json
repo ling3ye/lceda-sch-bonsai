@@ -1,0 +1,19 @@
+{
+  "project": "indicator-demo",
+  "groups": [
+    {
+      "id": "interface", "function": "电源接口",
+      "members": ["J1"], "pins": ["J1.1", "J1.2"],
+      "evidence": "接口两脚分别接 VCC 和 GND",
+      "doubts": ["供电方向未知"]
+    },
+    {
+      "id": "indicators", "function": "双路指示",
+      "members": ["R7", "D2", "R8", "D3"],
+      "pins": ["R7.2", "D2.1", "R8.2", "D3.1"],
+      "evidence": "R7.2 经 N17 接 D2.1，R8.2 经 N18 接 D3.1，两路各有独立限流电阻",
+      "doubts": ["供电条件未知"]
+    }
+  ],
+  "pending": ["C3"]
+}
