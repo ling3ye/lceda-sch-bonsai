@@ -1,0 +1,6 @@
+{
+  "name": "CTRL",
+  "scope": "S1",
+  "source": "J1.1",
+  "sink": "R7.1"
+}

@@ -106,6 +106,26 @@ def layout(session, args):
                   "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
 
 
+def draw(session, args):
+    """Bundled empty-page builder; caller must verify isolated registration."""
+    code = Path(__file__).with_name("layout.js").read_text() + Path(__file__).with_name("draw.js").read_text()
+    return query(["invoke", "--session", session, "--code", code,
+                  "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
+
+
+def provision(session, args):
+    return query(["invoke", "--session", session, "--code-file",
+                  str(Path(__file__).with_name("provision.js")), "--args", json.dumps(args),
+                  "--timeout", "60000"], 65)
+
+
+def ports_probe(session, args):
+    """Dedicated new-project two-page port semantics probe, not a migration API."""
+    return query(["invoke", "--session", session, "--code-file",
+                  str(Path(__file__).with_name("ports.js")), "--args", json.dumps(args),
+                  "--timeout", "100000"], 110)
+
+
 if __name__ == "__main__":
     print(f"CLI: {CLI}")
     for cls, method in [

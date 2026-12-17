@@ -1,0 +1,19 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const invoke=new (async()=>{}).constructor('eda','__CLI__',['layout','draw'].map(n=>fs.readFileSync(require.resolve('../scripts/'+n+'.js'),'utf8')).join('\n'));
+function fixture(){
+ const log=[], pins=[{pinNumber:'1',x:10,y:20},{pinNumber:'2',x:50,y:20}],geometry={pins:[{pinNumber:'1',x:-20,y:0},{pinNumber:'2',x:20,y:0}]};
+ const args={target:{project:'new',schematic:'sch',page:'p'},fields:{},baseline:{},action:{plan:{parts:[{ref:'R7',role:'resistor',at:[30,20],rotation:0,mirror:false,value:'1k',device:{uuid:'d',libraryUuid:'lib',name:'1k device',symbol:{uuid:'sym'}},geometry,pins:{'1':[10,20],'2':[50,20]}}],wires:[{net:'N17',line:[50,20,90,20],width:null}],flags:[]}}};
+ const part={toAsync(){return this},setState_Designator(){},setState_OtherProperty(){},getState_OtherProperty(){return {}},done(){return this},getState_PrimitiveId(){return 'r'}};
+ const eda={dmt_Project:{getCurrentProjectInfo:()=>({uuid:'new'})},dmt_Schematic:{getCurrentSchematicPageInfo:()=>({uuid:'p',parentSchematicUuid:'sch'}),getAllSchematicPagesInfo:()=>[{uuid:'p'}]},dmt_SelectControl:{getCurrentDocumentInfo:()=>({uuid:'p',parentProjectUuid:'new'})},sch_Document:{waitForAllDocsConsistent(){log.push('ready');return {ok:true}},save(){log.push('save');return true}},sch_SourceDocument:{waitForPersistReady(){log.push('disk');return {ok:true,value:{pendingDocs:[],pendingManifest:false}}}},lib_Device:{get:()=>({name:'1k device',association:{symbol:{uuid:'sym',libraryUuid:'lib'}}})},lib_Symbol:{getGeometry:()=>geometry},sch_PrimitiveComponent:{create(){log.push('part');return part},getAllPinsByPrimitiveId:()=>pins},sch_PrimitiveWire:{create(){log.push('wire');return {getState_PrimitiveId:()=> 'w'}}}};
+ for(const kind of ['Arc','Bus','Circle','Object','Polygon'])eda['sch_Primitive'+kind]={getAll:()=>[]};
+ return {log,pins,geometry,args,eda,run:()=>invoke(eda,{args})};
+}
+test('new build saves and drains both barriers',async()=>{const f=fixture();assert.deepEqual((await f.run()).created,['r','w']);assert.deepEqual(f.log,['ready','part','wire','save','ready','disk']);});
+test('stale source mapping writes nothing',async()=>{const f=fixture();f.eda.lib_Symbol.getGeometry=()=>({pins:[]});await assert.rejects(f.run(),/库映射过期/);assert.deepEqual(f.log,['ready']);});
+test('wrong placed pin stops before wire creation',async()=>{const f=fixture();f.pins[0].x=11;await assert.rejects(f.run(),/锚点差异/);assert.deepEqual(f.log,['ready','part']);});
+test('page baseline mismatch writes nothing',async()=>{const f=fixture();f.args.baseline.changed=true;await assert.rejects(f.run(),/基线过期/);assert.deepEqual(f.log,['ready']);});
+test('multi-page target refuses builder',async()=>{const f=fixture();f.eda.dmt_Schematic.getAllSchematicPagesInfo=()=>[{uuid:'p'},{uuid:'p2'}];await assert.rejects(f.run(),/空白单页/);assert.deepEqual(f.log,['ready']);});
+test('pending manifest blocks successful receipt',async()=>{const f=fixture();f.eda.sch_SourceDocument.waitForPersistReady=()=>({ok:true,value:{pendingDocs:[],pendingManifest:true}});await assert.rejects(f.run(),/落盘失败/);});
+test('wire failure stops; does not retry or delete partial scene',async()=>{const f=fixture();f.eda.sch_PrimitiveWire.create=()=>{f.log.push('wire-failed');throw Error('failure')};await assert.rejects(f.run(),/failure/);assert.deepEqual(f.log,['ready','part','wire-failed']);});

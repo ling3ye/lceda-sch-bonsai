@@ -133,3 +133,28 @@ HackRF One 实测：芯片引脚间距 0.1 inch，标签短线 0.3 inch，去耦
 原始对象 ID 比较另有派生属性删除和新增，以及图纸创建、更新时间变化，不能将这些数量当成电路改动数。当前快照确认 Review 已保留前次验收的实线结果。按用户条件，几何基线不一致即停止，未创建副本，未写入工程。本次只读后台会话已关闭，原四个活动会话保留。
 
 本机证据位于仓库 out/review-check/current.json、differences.json 和 check.log，均为忽略的本机产物。结论为真实“基线不一致时停止”反例通过，本次未发现新的 bug；这一结果不代表整个技能不存在缺陷，也未执行新的副本整理正例。本次提交仅补充记录，未修改执行代码，未重复运行自动化测试。
+
+## 2026-12-17 第四阶段 · 12～14 轮
+
+起点实际 HEAD c1d1e15，git status 干净。按 agent-iterations 原文逐轮开发；没有使用既有 Review 作为双标签原件，没有修改既有工程。实际客户端仍为嘉立创 EDA 专业版 4.1.128.eafc08c8，doctor connected/versionMatch 均 true、HALF_OFFLINE。运行探测并重新列出四个已有活动会话，使用自己的新建后台会话。所有本次会话结束时关闭，已有四个保留。
+
+| 轮次 | 代码与实际结果 | 证据等级与边界 |
+|---|---|---|
+| 12 | draw.py 从完整连接表和来源库几何算相对摆放、真实导线，build.py 在新工程创建与逐脚验收。4 器件、8 脚、3 网，保存/落盘、关闭后重开仍通过 | 真实新绘回读；缺极性、交换 LED 脚、漏脚、错误库、未知输入、异网穿脚/线端、符号本体穿线在预检拒绝。参数未知列待核 |
+| 13 | 相同模板 1～8 路；18 器件、36 脚、10 网，八个独立中点，第六路 R12 使用 2kΩ 来源库器件。逐通道映射与重开逐脚一致 | 真实新绘回读；复用第二路中点拒绝；参数例外需独立库映射，拓扑例外拒绝。不能追加到任意已有工程 |
+| 14 | paging.py 输出完整模块迁移清单、OUT/IN 端口映射、双向追脚与整工程离线对照。固定双页 CTRL/RETURN 探针真实新画，CTRL 为 J1.1/J2.1 | 部分完成：端口语义与完整/漏端口已真实验证；保身份迁移没有核实可用接口，保留预演不写迁移。同名异域、缺页等为离线验证，层次作用域未实测 |
+
+关键修复不是绕过验收：初始化额外建页、open 后尚未加载、库详情 association.symbol 与搜索摘要结构不同，分别保留失败工程并修正；第一版真实导线穿过另一个接口脚，导致 VCC/GND 合网，PADS/JLCEDA 验收失败。现场 SchBeauty-Stage4-Single-Final 保留并标未完成，改镜像保留接口上下脚序，新增穿脚/线端和物理连通预检，在新工程通过。新绘验收还比较独立四元组线段的同网几何区间，允许客户端拆分/反向，不虚构记录间导线。Delivery 版收紧随通道数变化的轨端，重新新建、关闭、重开与真实导图核对。
+
+跨页实测修正规则：同一原理图的默认作用域下，漏第二页 CTRL 端口时，PADS/JLCEDA 仍导出 J1.1 与 J2.1 同网。故不再宣称“同名导线绝不会跨页”。可追踪性验收仍要求两页都有方向正确且接实线的端口，漏一个拒绝；电气同网不能抵消。没有用删建器件代替保身份迁移，也没有把两页新画探针称为迁移实测。
+
+新增 draw/build/paging、受限新绘与端口探针 JS、固定探针验收器、脱敏输入和测试；同步 SKILL、README、新绘/分页/绘图 references 与 evals。每轮执行 test_pack.py 8 项及相关测试；最终逐个 tests/test_*.py 141 项、node --test tests/test_*_js.js 16 项，共 157 项通过，其中新增 48 项。五个新对话独立盲测和真实包复测均通过，无源码或工程修改，无验收答案输入，实际默认模型 gpt-6.1-sol medium。题目、实际结论、复现命令、失败清单和限制见 [第四阶段验收](../evals/stage4.md)。
+
+交付工程：
+
+- `~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Single-Delivery/SchBeauty-Stage4-Single-Delivery.eprj3`
+- `~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Eight-Delivery/SchBeauty-Stage4-Eight-Delivery.eprj3`
+- `~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Port-Delivery/SchBeauty-Stage4-Port-Delivery.eprj3`
+- `~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Port-Missing/SchBeauty-Stage4-Port-Missing.eprj3`
+
+资料在 `~/Documents/SchBeauty-Stage4-Acceptance/`，真实图片与 PADS、设计/计划、写入前后、重开回读、失败隔离说明分别保留；开发 API 查询和原始日志在忽略的 out/stage4。没有通用事务回滚保障。未验证保身份迁移、层次/隔离域、隐藏脚、多单元、复杂器件、自动绕障及完整锁状态/文字碰撞；完整线宽图例与 PCB 规则未实现。

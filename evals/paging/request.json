@@ -1,0 +1,34 @@
+{
+  "group": "indicator",
+  "members": [
+    "R7",
+    "D2"
+  ],
+  "objects": [
+    "c2",
+    "c3",
+    "w1",
+    "w2",
+    "text",
+    "gnd"
+  ],
+  "from": "P1",
+  "to": "P2",
+  "signal": {
+    "name": "CTRL",
+    "scope": "S1",
+    "source": "J1.1",
+    "sink": "R7.1"
+  },
+  "boundary_wire": "w1",
+  "port_positions": [
+    [
+      100,
+      100
+    ],
+    [
+      200,
+      100
+    ]
+  ]
+}

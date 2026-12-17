@@ -1,0 +1,128 @@
+{
+  "project": "synthetic",
+  "expected_pages": [
+    "P1"
+  ],
+  "collected_pages": [
+    "P1"
+  ],
+  "evidence_level": "simulation",
+  "pages": {
+    "P1": {
+      "parts": {
+        "J1": {
+          "id": "c1",
+          "value": "control connector",
+          "pins": {
+            "1": {
+              "scope": "S1",
+              "net": "CTRL"
+            },
+            "2": {
+              "scope": "S1",
+              "net": "GND"
+            }
+          }
+        },
+        "R7": {
+          "id": "c2",
+          "value": "1k",
+          "pins": {
+            "1": {
+              "scope": "S1",
+              "net": "CTRL"
+            },
+            "2": {
+              "scope": "S1",
+              "net": "N17"
+            }
+          }
+        },
+        "D2": {
+          "id": "c3",
+          "value": "LED",
+          "pins": {
+            "1": {
+              "scope": "S1",
+              "net": "N17"
+            },
+            "2": {
+              "scope": "S1",
+              "net": "GND"
+            }
+          }
+        }
+      },
+      "objects": {
+        "c1": {
+          "kind": "Component",
+          "owner": "J1"
+        },
+        "c2": {
+          "kind": "Component",
+          "owner": "R7"
+        },
+        "c3": {
+          "kind": "Component",
+          "owner": "D2"
+        },
+        "w1": {
+          "kind": "Wire",
+          "owner": "indicator",
+          "net": "CTRL",
+          "scope": "S1"
+        },
+        "w2": {
+          "kind": "Wire",
+          "owner": "indicator",
+          "net": "N17",
+          "scope": "S1"
+        },
+        "text": {
+          "kind": "Text",
+          "owner": "indicator"
+        },
+        "gnd": {
+          "kind": "Component",
+          "owner": "indicator"
+        }
+      },
+      "ports": []
+    }
+  },
+  "nets": [
+    {
+      "name": "CTRL",
+      "scope": "S1",
+      "pins": [
+        "J1.1",
+        "R7.1"
+      ],
+      "role": "signal"
+    },
+    {
+      "name": "N17",
+      "scope": "S1",
+      "pins": [
+        "R7.2",
+        "D2.1"
+      ],
+      "role": "signal"
+    },
+    {
+      "name": "GND",
+      "scope": "S1",
+      "pins": [
+        "J1.2",
+        "D2.2"
+      ],
+      "role": "ground",
+      "global_verified": true,
+      "symbol_evidence": "synthetic ground symbols"
+    }
+  ],
+  "semantics": {
+    "scope": "S1",
+    "source": "synthetic same schematic test"
+  }
+}

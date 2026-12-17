@@ -4,11 +4,11 @@
 
 绘图目标是通过**嘉立创 EDA 专业版 CLI（`LCEDA-Pro`）**操作工程，进行原理图绘制与排版美化：按功能分块、虚线框加左上角标题、按复杂度瀑布流排版、复杂时按功能分页。
 
-CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供的电路设计绘制；美化已有原理图时只改表达，不改连接，前后网表必须逐脚一致。仅在已核实的单页独立测试工程支持局部改动。
+CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供的电路设计绘制；美化已有原理图时只改表达，不改连接，前后网表必须逐脚一致。在已核实的独立测试工程支持单页局部改动和明确模板新绘；跨页迁移仅预演。
 
 ## 现状
 
-2026-12-16 立项。已完成第 01～11 轮的受限流程。
+2026-12-16 立项。已完成第 01～13 轮受限流程；第 14 轮实现预演与追脚，保身份迁移未验证。
 
 | 部分 | 状态 |
 |---|---|
@@ -18,6 +18,8 @@ CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供�
 | EDA 适配层（`scripts/eda.py`） | 查询接口与活动会话，指定页只读 invoke。4.1.128 新建单页实测通过，见[验收记录](evals/stage2.md) |
 | 快照比较与器件孤岛 | 已实测单页实线与双标签版本，见[样例与边界](evals/stage2.md) |
 | 实测与预览 | 当前页逐图元实测，按分组生成 SVG 外框、位移和越界清单 |
+| 模板新绘 | 明确设计与库映射的新单页指示支路、1～8 路阵列，按设计逐脚验收，见[说明](references/new-drawing.md) |
+| 跨页 | 两页端口语义实测、双向追脚、缺端口/作用域/缺页拦截；迁移只预演，见[第四阶段验收](evals/stage4.md) |
 | 局部写入 | 独立测试工程加框、标题、整块平移、同轴双标签信号改实线。见[操作边界](references/layout.md)和[第三阶段验收](evals/stage3.md) |
 
 ## 目录
@@ -25,7 +27,7 @@ CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供�
 ```text
 SKILL.md            触发词、流程、硬规则
 references/         离线分析、外观规范、分块、人手画法、分页、线宽分级、验收清单
-scripts/            groups / corrections / eda / capture / compare / islands / measure / pack / emit / lint
+scripts/            groups / corrections / eda / capture / compare / islands / measure / pack / emit / lint / draw / build / paging
 tests/              分组、纠正、快照、孤岛和排块的离线测试
 evals/              测试案例
 docs/               开发记录
@@ -66,6 +68,9 @@ python3 tests/test_islands.py
 python3 tests/test_layout.py
 python3 tests/test_emit.py
 python3 tests/test_route.py
+python3 tests/test_draw.py
+python3 tests/test_channels.py
+python3 tests/test_paging.py
 node --test tests/test_*_js.js  # JS 替身测试需 Node.js
 ```
 
@@ -77,7 +82,7 @@ python3 scripts/pack.py
 
 ## 设计要点
 
-- AI 只写排版计划，不写绝对坐标。
+- 宿主判断设计与相对摆法，程序计算绝对坐标。
 - 尺寸读回真实边界，不估算。
 - 整页排块由程序算，同一份输入永远出同样的结果。
 - 块内先画电路骨架和真实导线，再贴边界标签，最后写说明。
@@ -87,8 +92,9 @@ python3 scripts/pack.py
 ## 已知限制
 
 - 工程接口只针对嘉立创 EDA 专业版桌面客户端。
-- 4.1.128 已实测 BBox 和标题写入。无通用回滚保障。仅单页单单元、全接通、原网名与锁定范围明确、设计和工程库证据完整的测试工程。多页、隐藏脚、复杂器件、自动绕障和任意图元锁状态未验证。
-- 预览只画外框，不能直接应用整页。新绘、分页和线宽分级仍是规则目标。
+- 4.1.128 已实测 BBox 和标题写入。无通用回滚保障。仅单页单单元、全接通、原网名与锁定范围明确、设计和工程库证据完整的测试工程。同原理图两页端口已做固定探针；保身份跨页迁移、层次作用域、隐藏脚、复杂器件、自动绕障和任意图元锁状态未验证。
+- 排版预览只画外框；新绘预览只画拓扑。不能直接应用任意整页。自动分页和线宽分级仍未完整实现。
+- 第四阶段 157 项自动化测试通过（Python 141、JavaScript 16），其中新增 48 项。真实与模拟覆盖、失败工程及重开记录见[第四阶段验收](evals/stage4.md)。
 
 ## 许可证
 
