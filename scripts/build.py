@@ -19,6 +19,7 @@ def build(spec, mappings, name, folder):
 
 
 def _build(planned,name,folder,verify):
+    eda.check_ready()
     require(re.fullmatch(r'SchBeauty-Stage4-[A-Za-z0-9-]+',name), '测试名称不符')
     require(not folder.exists(), '记录已存在，禁止重试现场')
     folder.mkdir(parents=True)
@@ -36,6 +37,7 @@ def _build(planned,name,folder,verify):
         require(len(paths)==1, '无法定位实际落盘路径')
         path=paths[0].resolve()
         s=eda.query(['open','--path',str(path),'--headless','true']);sid=s['sessionId']
+        require(s.get('headless') is True and s.get('path') == str(path), '重开工程并非目标后台会话')
         deadline=time.monotonic()+30
         while True:
             probe=eda.provision(sid,dict(op='probe'))

@@ -25,7 +25,8 @@ def component(ref, name, value, pins):
 
 
 if "--help" in args:
-    print("session list, invoke --session --code-file --args --timeout")
+    print("JLCEDA Pro 4.1.128")
+    print("open --headless session list, invoke --session --code-file --args --timeout")
 elif args == ["session", "list"]:
     send([dict(sessionId="fixture", status="alive", path="offline/模拟工程.eprj3")])
 elif args[:2] == ["doc", "api"]:

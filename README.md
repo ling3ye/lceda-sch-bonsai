@@ -35,7 +35,9 @@ docs/               开发记录
 
 ## 安装
 
-讲解只需要宿主 Agent。分组校验、纠正和排块需要 Python 3.10 以上。调用 EDA 时另需嘉立创 EDA 专业版桌面客户端。
+技能每次启动先运行 `python3 scripts/eda.py --check`，需要 Python 3.10 以上和嘉立创 EDA 专业版桌面客户端。按[官方 CLI 说明](https://github.com/easyeda/easyeda-client-cli)采用[官方下载页](https://lceda.cn/page/download)的专业版版本。官网不可用时会提示并使用 2026-12-17 核实的 4.1.128。CLI 缺失、版本无法核实或过低、不支持无头模式时停止并提示用户。
+
+自动打开、新建及编辑器写入限定在 CLI 无头会话。禁止回退到可见窗口。只读可使用指定的已有会话。启动检查后，离线分析不再访问客户端或网络。
 
 ```bash
 git clone <仓库地址> ~/.workbuddy/skills/sch-beauty

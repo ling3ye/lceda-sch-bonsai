@@ -3,6 +3,7 @@
 本项目唯一调用 EDA 的地方。其他脚本只调用这里的函数，不直接拼命令行。
 
 用法：
+    python3 scripts/eda.py --check    # 技能启动检查
     python3 scripts/eda.py            # 冒烟测试：打印几个关键接口是否存在
 """
 
@@ -10,17 +11,45 @@ from __future__ import annotations
 
 import json
 import os
+import plistlib
+import re
+import shutil
 import subprocess
+import sys
+from functools import lru_cache
 from pathlib import Path
+from urllib.request import urlopen
 
-# 别人机器上路径不同，用环境变量覆盖
-CLI = os.environ.get(
-    "LCEDA_CLI",
-    "/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro",
+DOWNLOAD = "https://lceda.cn/page/download"
+BASELINE = (4, 1, 128)  # 2026-12-17 官网推荐的专业版桌面安装包
+MAC_APP = "/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro"
+CLI = os.environ.get("LCEDA_CLI") or (
+    MAC_APP if Path(MAC_APP).is_file() else shutil.which("lceda-pro") or MAC_APP
 )
 
 
-def _run(args: list[str], timeout: int = 120) -> str:
+def version_text(version):
+    return ".".join(map(str, version))
+
+
+@lru_cache(maxsize=1)
+def recommended():
+    try:
+        with urlopen(DOWNLOAD, timeout=6) as response:
+            page = response.read(2_000_000).decode("utf-8")
+        versions = re.findall(
+            r'data-url="/files/lceda-pro-(?:mac|windows|linux)-[a-z0-9]+-(\d+)\.(\d+)\.(\d+)\.(?:exe|zip)"',
+            page,
+        )
+        if versions:
+            return max([BASELINE, *(tuple(map(int, v)) for v in versions)])
+    except (OSError, ValueError) as exc:
+        print(f"官网查询失败（{exc}）", file=sys.stderr)
+    print(f"未核实官网更新，使用已核实的推荐版本 {version_text(BASELINE)}", file=sys.stderr)
+    return BASELINE
+
+
+def _execute(args, timeout):
     """执行一条 CLI 命令，保留原始标准输出供解析。
 
     必须清掉 ELECTRON_RUN_AS_NODE，否则客户端会被当成 node 解释器。
@@ -32,6 +61,69 @@ def _run(args: list[str], timeout: int = 120) -> str:
     if proc.returncode:
         raise ValueError(f"CLI 退出 {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}")
     return proc.stdout
+
+
+def check_version(actual, minimum):
+    if actual < minimum:
+        raise ValueError(f"嘉立创 EDA 专业版 {version_text(actual)} 低于推荐版本 {version_text(minimum)}，请升级")
+
+
+@lru_cache(maxsize=1)
+def preflight():
+    executable = shutil.which(CLI)
+    if not executable:
+        raise ValueError("未找到可执行的嘉立创 CLI")
+    binary = Path(executable).resolve()
+    app = None
+    if binary.parent.name == "MacOS" and binary.parent.parent.name == "Contents":
+        with (binary.parent.parent / "Info.plist").open("rb") as stream:
+            app = plistlib.load(stream).get("CFBundleShortVersionString", "")
+        if not isinstance(app, str) or not re.fullmatch(r"\d+\.\d+\.\d+", app):
+            raise ValueError("无法核实嘉立创 App 版本")
+        check_version(tuple(map(int, app.split("."))), BASELINE)
+    help_text = _execute(["--help"], 12)
+    match = re.search(r"^JLCEDA Pro (\d+\.\d+\.\d+)(?:\.[a-zA-Z0-9]+)?\s*$", help_text, re.M)
+    if not match:
+        raise ValueError("无法识别嘉立创专业版 CLI 或版本")
+    version = match[1]
+    if app and app != version:
+        raise ValueError(f"App 版本 {app} 与 CLI 版本 {version} 不一致")
+    actual = tuple(map(int, version.split(".")))
+    check_version(actual, BASELINE)
+    if (not all(cmd in help_text for cmd in ("invoke", "session", "open"))
+            or "--headless" not in _execute(["open", "--help"], 12)):
+        raise ValueError("CLI 缺少必要命令或不支持无头模式")
+    return actual
+
+
+def check_ready():
+    installed = preflight()
+    minimum = recommended()
+    check_version(installed, minimum)
+    return installed, minimum
+
+
+def _run(args: list[str], timeout: int = 120) -> str:
+    if not args or args[0] == "activate" or (args[0].startswith("-") and args != ["--help"]):
+        raise ValueError("禁止启动或激活可见窗口")
+    if args[0] == "open" and args != ["open", "--help"]:
+        if args != ["open", "--headless", "true"] and not (
+            len(args) == 5 and args[1] == "--path" and Path(args[2]).is_absolute()
+            and args[3:] == ["--headless", "true"]
+        ):
+            raise ValueError("只允许显式 --headless true 打开工程")
+        check_ready()
+    else:
+        preflight()
+    return _execute(args, timeout)
+
+
+def require_hidden(session):
+    check_ready()
+    rows = [r for r in query(["session", "list"]) if r.get("sessionId") == session]
+    if (not session or len(rows) != 1 or rows[0].get("status") != "alive"
+            or rows[0].get("origin") != "cli" or rows[0].get("headless") is not True):
+        raise ValueError("拒绝写入，无法确认 CLI 无头会话")
 
 
 def _first_json(text: str):
@@ -101,6 +193,7 @@ def layout(session, args):
     """运行随技能发布的当前页几何读取或受限写入。"""
     code = Path(__file__).with_name("layout.js").read_text()
     if args.get("action"):
+        require_hidden(session)
         code += Path(__file__).with_name("emit.js").read_text()
     return query(["invoke", "--session", session, "--code", code,
                   "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
@@ -109,11 +202,13 @@ def layout(session, args):
 def draw(session, args):
     """Bundled empty-page builder; caller must verify isolated registration."""
     code = Path(__file__).with_name("layout.js").read_text() + Path(__file__).with_name("draw.js").read_text()
+    require_hidden(session)
     return query(["invoke", "--session", session, "--code", code,
                   "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
 
 
 def provision(session, args):
+    require_hidden(session)
     return query(["invoke", "--session", session, "--code-file",
                   str(Path(__file__).with_name("provision.js")), "--args", json.dumps(args),
                   "--timeout", "60000"], 65)
@@ -121,13 +216,20 @@ def provision(session, args):
 
 def ports_probe(session, args):
     """Dedicated new-project two-page port semantics probe, not a migration API."""
+    require_hidden(session)
     return query(["invoke", "--session", session, "--code-file",
                   str(Path(__file__).with_name("ports.js")), "--args", json.dumps(args),
                   "--timeout", "100000"], 110)
 
 
 if __name__ == "__main__":
-    print(f"CLI: {CLI}")
+    try:
+        installed, minimum = check_ready()
+    except (OSError, ValueError, subprocess.SubprocessError, plistlib.InvalidFileException) as exc:
+        sys.exit(f"任务已停止，嘉立创 CLI 检查失败（{CLI}）{exc}。请检查 LCEDA_CLI 或安装/升级专业版 {DOWNLOAD}")
+    print(f"CLI {CLI}，App {version_text(installed)}，推荐 {version_text(minimum)}，支持无头模式")
+    if sys.argv[1:] == ["--check"]:
+        sys.exit(0)
     for cls, method in [
         ("SCH_PrimitiveRectangle", "create"),
         ("SCH_PrimitiveText", "create"),
@@ -139,6 +241,7 @@ if __name__ == "__main__":
 
 
 def migration(session, args):
+    require_hidden(session)
     return query(["invoke", "--session", session, "--code-file",
                   str(Path(__file__).with_name("migrate.js")), "--args", json.dumps(args),
                   "--timeout", "90000"], 100)

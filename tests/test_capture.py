@@ -30,12 +30,12 @@ class CaptureTests(unittest.TestCase):
         with patch("eda.subprocess.run", return_value=subprocess.CompletedProcess(
                 [], 3, '{"ok":true,"value":1}', 'failure')):
             with self.assertRaisesRegex(ValueError, "退出 3"):
-                eda.query([])
+                eda._execute(["--help"], 1)
 
     def test_timeout(self):
         with patch("eda.subprocess.run", side_effect=subprocess.TimeoutExpired("cli", 1)):
             with self.assertRaises(subprocess.TimeoutExpired):
-                eda.query([])
+                eda._execute(["--help"], 1)
 
     def test_selection(self):
         rows = [{"session": "a"}, {"session": "b"}]

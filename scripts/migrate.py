@@ -240,6 +240,7 @@ def evidence_page_ids(raw):
 
 
 def run(name,folder):
+    eda.check_ready()
     folder.mkdir(parents=True)
     try:
         seed(name,folder/'seed')

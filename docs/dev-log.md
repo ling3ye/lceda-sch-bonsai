@@ -168,3 +168,36 @@ Move14A 暴露末条记录缺分隔符和原采集器未读取 netport 脚的问
 真实交付工程位于 ~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Migration14/SchBeauty-Stage4-Migration14.eprj3。原图、两页截图及独立重开证据位于 ~/Documents/SchBeauty-Stage4-Acceptance/Migration14/。全量 168 项通过，含排块 8 项。仅关闭本次新建的后台会话。开始时有三个既有活动会话，结束检查时有两个，未对既有会话发出操作。
 
 补测使用两个独立新对话。Move14B 的盲测覆盖正反向追脚和三类反例。交付工程由独立复测对话在允许读取设计与库映射后执行完整 verify_migration.py，退出码 0，确认 CTRL 接到 P2 的 R7.1。两次均只读回读包，客户端操作由开发对话完成。
+
+## 2026-12-17 启动检查与无头会话写入限制
+
+从 674979a 的干净工作区出发，本次只加启动前置检查和写入前的会话校验，不改绘图、排块、分页或迁移算法。目的：技能每次任务先核实客户端可执行、版本达到官方推荐且支持无头模式；自动打开、新建和写入只在 CLI 无头会话中进行，不再回退到可见窗口。
+
+### 改动
+
+| 文件 | 内容 |
+|---|---|
+| `scripts/eda.py` | 新增 `--check` 入口、`preflight()`、`recommended()`、`check_ready()`、`require_hidden()`；`_run()` 收紧为只允许 `open --headless true`（可带绝对 `--path`），拒绝 `activate` 和任意可见启动参数 |
+| `scripts/build.py` `scripts/migrate.py` | 流程开始时调用 `check_ready()`；`build.py` 重开工程后核对返回会话 `headless` 为真且路径一致 |
+| `scripts/eda.py` 写入入口 | `layout(action)`、`draw`、`provision`、`ports_probe`、`migration` 执行前调用 `require_hidden(session)` |
+| `tests/test_eda.py` | 新增 7 项离线测试 |
+| `evals/mock_client.py` | `--help` 输出带版本号行及 `open --headless`，配合启动检查 |
+| `README.md` `SKILL.md` | 写明每次任务第一步运行 `--check`、失败即停、无头限定与只读例外 |
+
+### 检查内容
+
+- 可执行文件：`LCEDA_CLI` 环境变量优先；否则 macOS 用 `/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro`，不存在时在 PATH 里找 `lceda-pro`。找不到可执行文件直接报错。
+- 版本：macOS 应用包同时读取 `Info.plist` 的 `CFBundleShortVersionString`，必须与 CLI `--help` 的 `JLCEDA Pro X.Y.Z` 一致；低于脚本记录的基线 `4.1.128`（2026-12-17 从官网下载页核实的版本）即拒绝。
+- 官网推荐版本：`recommended()` 抓取 `https://lceda.cn/page/download`（6 秒超时，最多 2 MB），用正则提取 `data-url` 中的 `lceda-pro-{mac,windows,linux}-…-X.Y.Z` 版本号，取与基线的较大值；查询失败时在 stderr 提示“未核实官网更新”，退回基线版本。`check_ready()` 再比较本机版本是否达到推荐值。
+- 能力：`--help` 必须包含 `invoke`、`session`、`open`，且 `open --help` 含 `--headless`。
+- 无头会话：`require_hidden(session)` 要求 `session list` 恰好一条匹配记录，且 `status` 为 `alive`、`origin` 为 `cli`、`headless` 为 true；否则拒绝写入。只读采集不受此限，可继续复用明确指定的已有会话。
+
+### 实测
+
+- 本机 `python3 scripts/eda.py --check` 退出码 0：官网查询返回 HTTP 418，脚本在 stderr 提示后使用基线 4.1.128；检测到 App 与 CLI 均为 4.1.128，`open --help` 含 `--headless`，判定支持无头模式。
+- 只读调用真实客户端 `session list`：返回 1 个既有用户会话，字段为 `origin: "user"`、`headless: false`，按 `require_hidden` 规则不能用于写入。未打开、新建或写入任何真实工程，未改既有会话。
+- 自动化测试：逐个运行 `tests/test_*.py` 共 159 项通过（新增 `test_eda.py` 7 项，`test_capture.py` 2 项改为直接测试 `_execute`），`node --test tests/test_*_js.js` 16 项通过，合计 175 项。新增用例覆盖：CLI 缺失、版本过低、版本行无法识别、缺 `--headless`、App 与 CLI 版本不一致、官网出现更新版本时阻止 `open`、官网不可达退回基线、拒绝无头以外的一切 `open`/`activate` 参数、五类写入入口对 `headless=false`/字符串 `"true"`/`origin=user`/`status=closed` 的拒绝，以及合法会话放行。
+
+### 边界
+
+本次未在真实客户端上创建新的 CLI 无头会话，因此 `origin: "cli"` 与 `headless: true` 的实际返回只由单元测试的夹具覆盖，未做真实写入复验；官网在线比较到更新版本的路径同样只有单元测试（离线页面返回 418）。启动检查只查询版本和命令帮助，不打开工程、不上传设计数据。
