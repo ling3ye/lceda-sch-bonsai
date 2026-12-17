@@ -97,6 +97,15 @@ def invoke(session: str, args: dict):
                   "--args", json.dumps(args), "--timeout", "45000"], 50)
 
 
+def layout(session, args):
+    """运行随技能发布的当前页几何读取或受限写入。"""
+    code = Path(__file__).with_name("layout.js").read_text()
+    if args.get("action"):
+        code += Path(__file__).with_name("emit.js").read_text()
+    return query(["invoke", "--session", session, "--code", code,
+                  "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
+
+
 if __name__ == "__main__":
     print(f"CLI: {CLI}")
     for cls, method in [

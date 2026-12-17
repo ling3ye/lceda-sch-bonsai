@@ -5,6 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from evidence import pads
 from compare import compare, REQUIRED
 from groups import read, require
 from islands import check, on_segment
@@ -12,33 +13,6 @@ from islands import check, on_segment
 DESIGN = {"VCC": {"J1.1", "R7.1", "C3.1"}, "N17": {"R7.2", "D2.1"},
           "GND": {"J1.2", "D2.2", "C3.2"}}
 VALUES = {"J1": "2P", "R7": "1kΩ", "C3": "100nF", "D2": "LED"}
-
-
-def pads(text):
-    parts, nets, mode = {}, {}, None
-    for line in text.splitlines():
-        tokens = line.split()
-        if not tokens:
-            continue
-        key = tokens[0]
-        if key == "*PART*":
-            mode = "parts"
-        elif key == "*NET*":
-            mode = None
-        elif key == "*SIGNAL*":
-            mode = tokens[1]
-            require(mode not in nets, f"PADS 重复网 {mode}")
-            nets[mode] = set()
-        elif key == "*END*":
-            return parts, nets
-        elif mode == "parts":
-            require(len(tokens) == 2 and key not in parts, f"PADS 元件冲突 {key}")
-            parts[key] = tokens[1]
-        elif mode:
-            for pin in tokens:
-                require(pin not in nets[mode], f"PADS 重复脚 {pin}")
-                nets[mode].add(pin)
-    raise ValueError("PADS 未完整导出")
 
 
 def verify(snapshot, library, export):

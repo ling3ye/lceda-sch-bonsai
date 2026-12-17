@@ -92,3 +92,25 @@ HackRF One 实测：芯片引脚间距 0.1 inch，标签短线 0.3 inch，去耦
 逐个运行 tests/test_*.py，另运行 node --test tests/test_capture_js.js。共 72 项通过，其中采集 Python 14 项、比较 11 项、纠正 13 项、命令行 4 项、分组 9 项、孤岛 9 项、排块 8 项、JS 4 项。专项真实验收另将错误网络、脱离线端坐标及 NC 冲突注入副本，三项均被拒绝。
 
 真实验收仅证明本次固定单页样例。J1、D2 无独立 Value 属性，专项以设计指定 Name 核对 2P、LED，原始快照保留缺项。通用采集不自动补齐隐藏脚、多单元、网络域及几何覆盖。多页、复杂器件、实际供电与亮度仍未实测。量尺寸、排版预览、通用写入和其余检查尚未实现，未推进第三阶段。
+
+## 2026-12-17 第三阶段 07～11
+
+从 b58fc65 开始。宿主选归属、阅读顺序和目标，Python 做测量、排块与核对。无模型服务。试用、反例、复现命令及覆盖见 [stage3](../evals/stage3.md)。未进入第 12 轮。
+
+### 客户端与隔离
+
+嘉立创 EDA 专业版 /Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro，4.1.128.eafc08c8，运行时 4.1.128。doctor 端点 JLCEDAPro99e5d1dc，connected 与 versionMatch 为 true，mode query 为 HALF_OFFLINE。所有 CLI 操作走 scripts/eda.py。先核实 --help、invoke、open、session、doc api，查询 API 参数及属性方法。在空白 headless 会话确认 getProjectsPaths 后 createProject 创建新 eprj3，按真实路径重开，核对 UUID、唯一 P1 及空页。未复制入口、未改原工程。当前有四个既有会话，含第二阶段，全部保留。本次后台会话已关闭。
+
+### 开发和问题复现
+
+- 07 逐个读取符号、可见属性、说明和线段，单列决定四边的 ID。改长两行说明后右边扩大 18.38916015625，客户端合并边界吻合。首个 Stage3 装置 C3 入参 270° 读回 90°，脚号相反，隔离。后续新工程改用 90° 创建并按脚号核对实际位置再接线。
+- 08 调用已有 pack，统一 Y 轴，SVG 加移动、越界与锁区清单。功能带样例直接通过，窄页最大框本身超宽，未用第二种模式规避。
+- 09 Stage3-Test 首次因图纸自动更新时间被严格核对拒绝并隔离。仅将 @Update Time 单列，几何仍严查。初始化还会延迟分配 UniqueId，过期基线在写前拦截，待分配完成后重新核对。两次加框调用仅一次实际创建，失败替身另测。
+- 10 Stage3-Bench 的 Wire.modify 只传 line 会清空 Name，把 N17 拆成 $1N7 和 $1N8。已保存差异并隔离。新工程传原 net 和属性值。线段顺序与方向可能改变，按无向四元组多重集核对。电源地符号 done 新增 16 个不可见默认属性，仅接受指定键值并逐 ID 列出。可见对象按精确位移核对，范围外几何零差异。
+- 11 仅自动整理已定位的双标签同轴信号，拒绝其他拓扑。确认随线隐藏 Relevance 为 []，对非空关联不处理。Stage3-Lab 完成首次闭环。Stage3-Negative 实接跨块 VCC 和第三端 R9.1，两个预演都阻止写入。导图发现负载说明贴近地符号，另建 Review 时下移 30。复跑三步后关闭重开，原始导图、独立 PADS、逐脚对照、可见几何全部核对。重开派生 ID 和部分隐藏属性会变，未宣称全文件一致。
+
+写入使用画布接口，保存后等待 waitForAllDocsConsistent 及 SourceDocument.waitForPersistReady({projectId})，无 Source 写入。最终工程 ~/Documents/LCEDA-Pro/projects/SchBeauty-Stage3-Review/SchBeauty-Stage3-Review.eprj3。实测包 ~/Documents/SchBeauty-Stage3-Acceptance/。记录隔离原因和操作目录，不提交原始包。
+
+### 回归和边界
+
+五轮各跑 test_pack.py 8 项及对应新增测试。最终逐个运行 tests/test_*.py 共 100 项，node --test tests/test_*_js.js 共 9 项，合计 109 项通过。另复核第二、三阶段真实包和六个独立新对话。联合复测补充第二次加框回读证据。工程只有输入、指示和负载，U1 锁定来自离线样例。未验证任意工程隔离、通用事务、完整锁枚举、隐藏脚、多单元、多页或复杂绕障。实际操作仅限已确认独立工程与明确证据，通用覆盖不足时停止。

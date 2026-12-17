@@ -1,0 +1,44 @@
+# 当前页局部整理
+
+只读用户给的输入和技能脚本，不读评测答案、历史记录。以下从技能根目录运行，输出放在工程外的新目录。离线输入禁止调用客户端。
+
+## 量尺寸
+
+已有几何包 RAW 和归属 PLAN 时直接执行下列命令。若缺输入，先按 snapshots.md 确认会话、回显路径与身份。经 eda.py 核实帮助及 layout.js 涉及的方法，保存 eda.invoke(S, {}) 返回的原始身份为 TARGET，用 `python3 scripts/measure.py --session S --target TARGET --raw RAW` 只读当前页。客户端 4.1.128 使用 getPrimitivesBBox，按 ID 逐项读。接口缺失、无效边界、未归属均停止，不凭字数补宽。
+
+```sh
+python3 scripts/measure.py --raw RAW --plan PLAN --out layout-plan.json
+```
+
+PLAN 绑定 project、page，groups 沿用分组 id、members。宿主按真实 ID 把组内导线、网络标识和说明放入 include，属性随宿主。跨组实线整根放 outside，不裁切，不重复归属。已有装饰框可放 outside。核对每条相关线和文字的归属再测量。报告 measured.content 内容、frame 外框和 edges 四边来源，用 RAW.objects 将 ID 还原为具体位号、文字或线。所有框均为 [左,下,右,上]，Y 向上，每单位 10 mil。padding 四周等量，titleHeight 是额外预留区，尚未创建的标题无实测宽度。
+
+## 只预览
+
+```sh
+python3 scripts/lint.py --dry-run --raw RAW --plan layout-plan.json --out moves.json --svg preview.svg
+```
+
+脚本重新测量并调用 pack。只展示模块外框，不移动工程。area 可用矩形，reserved 标题栏矩形列表，origin 可选排块左上角，gap 间隔。组内 locked=true 固定原框。宿主按阅读顺序定 groups 顺序、band 和 mode。同带上下读选 bands，严格逐行选 rows，优先节省高度选 masonry，后两种用 cols。若首选失败，最多再试一种能保留硬约束的方案，报告取舍。超宽、超高按单块与可用尺寸之差报告，另列位置越界量。不要以换行掩盖尺寸问题。依据 issues 和 moves 核对锁区、相对位置和位移。只给预览时到此停止。
+
+## 单项预演、回读核对与受控执行
+
+已有用户提供的单页几何包 RAW、归属 PLAN、独立设计 DESIGN 时，先按实际输入运行。仅有离线资料时不要要求会话。按任务只选一行，ID 替换为目标组。
+```sh
+python3 scripts/emit.py --raw RAW --plan PLAN --design DESIGN --group ID --op frame
+python3 scripts/emit.py --raw RAW --plan PLAN --design DESIGN --group ID --op move --delta 20 0
+python3 scripts/emit.py --raw RAW --plan PLAN --design DESIGN --group ID --op route --net N17
+```
+默认只预演。若给出实际回读包，追加 `--after AFTER` 离线复核，逐个测试不同输入。报告原图元、范围外、网表及失败的具体脚或图元，把 ID 翻译给人看。两份相同回读只能证明观测一致。缺回读不得声称真实写入，切勿自行生成回读。
+
+- frame 取原位内容边界、组 title，仅加虚线框与标题。重复执行用同一基线和同一操作目录核实归属，禁止重建或清除手画框。新计划须把回读的新框和标题 ID 加入 include。
+- move 使用 EDA 位移，一个网格 10。组 locked 或全局 locks 中列出的 ID 不动。必须有已确认的完整归属、锁定范围和真实锚点，跨边界实线、共享实体、碰撞均停止。未给出的主控不能假定存在。范围外原有对象不动。
+- route 仅一条已确认命名的同组两端默认样式信号。先核对第 06 轮孤岛，再按原锚点直连，双标签随旧线删除，新线上保留一个同名标注。仅同轴、空走廊、两段无分支短线。存在其他端点、约束、非空关联或引用不确定时只建议人工复核。
+
+## 写入门槛
+
+仅用于已确认路径的独立新建或隔离测试工程，且客户端与桥接版本、当前编辑器、模式、方法文档均已核对。原工程、用户会话、工程 ID 复用、手改入口文件、未确认锁定范围、基线过期一律不写。4.1.128 本次未查到所有图元的通用锁状态，必须按已核实的分组和对象锁清单执行。不得以空清单代表未知。确认无其他编辑者、自动后台编辑或未保存更改。
+
+1. 用 eda.py 查询 session list、doctor、mode query、invoke --help 和 doc api，核对 layout.js、emit.js 所用的类、方法与返回值。用独占 CLI 后台会话，核实真实 .eprj3 路径和目标。等待自动 ID 生成后重新采集。不要为了通过检查自行设定隔离身份。把**创建时已独立记录**的路径 path、target 身份对象、原工程 original_project UUID、created_for_test 真值保存在工程外 REG。它是操作记录，不能代替实际确认。
+2. DESIGN 必须来自独立确认的完整单页设计。parts 以位号索引，含 unit、value、source（Value 或明确指定 Name）、pins（脚号和脚名二元数组）。nets 按显式原名索引，含 role（signal、power、ground）和 pins（位号.脚号数组）。仅支持单单元、全接通、无隐藏脚、无端口、所有网络有名、无其他关联引用的简单设计。逐项核对设计、工程库全部脚、JLCEDA v2、PADS 和实际线端。只在此已核实范围生成比较视图，禁止修改原始快照 coverage。多页、复杂库、未确认锁与引用只给建议。
+3. 核对预演清单。已授权执行时追加 `--apply S --registration REG --journal JOB`，JOB 是工程外本次操作专用的新目录路径。脚本重读身份、对象及网表，在同一 invoke 内再查当前页和图元。保存后等待 waitForAllDocsConsistent 和 waitForPersistReady，再采集到 JOB/after.json，核对成功才有 result.json。以 receipt.created 记录新对象。复用相同输入和 JOB 会核对现状后跳过写入，重开若派生 ID 变化会保守拒绝。下一项操作使用新的回读基线、已更新的归属及新的 JOB。
+4. 没有通用事务回滚。报错、超时、未完成目录、incomplete.json 或差异时，报告证据和失败副本路径，隔离整个副本，不换目录绕过或重放操作。超时不代表执行已停止。成功后核实实际落盘和重开回读，仅关闭自己创建的后台会话。只把图用于观感判断。

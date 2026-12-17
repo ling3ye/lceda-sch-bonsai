@@ -1,0 +1,85 @@
+{
+  "project": "bench",
+  "page": "P1",
+  "padding": 20,
+  "titleHeight": 30,
+  "outside": [
+    "p309"
+  ],
+  "groups": [
+    {
+      "id": "input",
+      "members": [
+        "J1"
+      ],
+      "include": [
+        "p6",
+        "p7",
+        "p12",
+        "p13"
+      ],
+      "locked": false,
+      "band": "front"
+    },
+    {
+      "id": "protection",
+      "members": [
+        "F1"
+      ],
+      "include": [],
+      "band": "front"
+    },
+    {
+      "id": "indicator",
+      "members": [
+        "R7",
+        "D2"
+      ],
+      "include": [
+        "p8",
+        "p9",
+        "p14",
+        "p15",
+        "p18",
+        "p19",
+        "p308"
+      ],
+      "title": "LED indicator"
+    },
+    {
+      "id": "controller",
+      "members": [
+        "U1"
+      ],
+      "include": [
+        "p10",
+        "p11",
+        "p16",
+        "p17",
+        "p307"
+      ],
+      "locked": true
+    }
+  ],
+  "area": [
+    60,
+    160,
+    1110,
+    760
+  ],
+  "reserved": [
+    [
+      500,
+      0,
+      1170,
+      145
+    ]
+  ],
+  "mode": "bands",
+  "gap": 30,
+  "origin": [
+    80,
+    730
+  ],
+  "locks": []
+}
