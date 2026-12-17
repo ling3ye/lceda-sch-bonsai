@@ -63,4 +63,32 @@ class Paging(unittest.TestCase):
         del self.a['pages']['P2']['objects']['portP2']
         with self.assertRaisesRegex(ValueError,'图元缺失'):trace(self.a,self.r['signal'])
 
+
+    def test_other_project(self):
+        self.a['project']='other'
+        with self.assertRaisesRegex(ValueError,'工程'):compare_project(self.b,self.a,self.r)
+
+    def test_evidence_upgrade(self):
+        self.a['evidence_level']='client-readback'
+        with self.assertRaisesRegex(ValueError,'证据'):compare_project(self.b,self.a,self.r)
+
+    def test_different_source_page(self):
+        self.b['pages']['P1']['uuid']='original'
+        self.a['pages']['P1']['uuid']='other'
+        with self.assertRaisesRegex(ValueError,'源页'):compare_project(self.b,self.a,self.r)
+
+    def test_compare_rechecks_scope_of_request(self):
+        self.r['signal']['scope']='other'
+        with self.assertRaisesRegex(ValueError,'跨页信号'):compare_project(self.b,self.a,self.r)
+
+    def test_extra_object(self):
+        self.a['pages']['P2']['objects']['extra']=dict(kind='Wire',owner='indicator')
+        with self.assertRaisesRegex(ValueError,'新增对象'):compare_project(self.b,self.a,self.r)
+
+    def test_client_port_drift(self):
+        self.a['evidence_level']=self.b['evidence_level']='client-readback'
+        self.a['pages']['P1']['ports'][0]['at']=[100,100]
+        self.a['pages']['P2']['ports'][0]['at']=[210,100]
+        with self.assertRaisesRegex(ValueError,'落点'):compare_project(self.b,self.a,self.r)
+
 if __name__=='__main__':unittest.main()

@@ -85,12 +85,23 @@ def preview(bundle, request):
     boundary=objects[request['boundary_wire']]
     require(boundary['kind']=='Wire' and boundary.get('net')==sig['name'] and boundary.get('scope')==sig['scope'], '边界线网络不符')
     require(len(request.get('port_positions',[]))==2 and all(point(p) for p in request['port_positions']), '缺两页端口坐标')
-    return dict(status='仅预演，未执行迁移',evidence_level=bundle['evidence_level'],objects=[dict(id=k,from_page=source,to_page=dest) for k in sorted(selected)],members=members,ports=[dict(page=source,direction='OUT',endpoint=sig['source'],at=request['port_positions'][0],name=sig['name'],scope=sig['scope']),dict(page=dest,direction='IN',endpoint=sig['sink'],at=request['port_positions'][1],name=sig['name'],scope=sig['scope'])],unchanged=sorted(set(objects)-selected),blocked=['当前没有经真实验证且保持器件身份的跨页迁移接口；禁止删建替代迁移'],expected_page_changes={m:[source,dest] for m in members})
+    return dict(status='仅预演，未执行迁移',evidence_level=bundle['evidence_level'],objects=[dict(id=k,from_page=source,to_page=dest) for k in sorted(selected)],members=members,ports=[dict(page=source,direction='OUT',endpoint=sig['source'],at=request['port_positions'][0],name=sig['name'],scope=sig['scope']),dict(page=dest,direction='IN',endpoint=sig['sink'],at=request['port_positions'][1],name=sig['name'],scope=sig['scope'])],unchanged=sorted(set(objects)-selected),blocked=['离线预演不能直接应用，真实迁移仅限 migrate.py 新建的独立指示支路'],expected_page_changes={m:[source,dest] for m in members})
 
 
 def compare_project(before,after,request):
     """Semantic whole-project comparison; explicit page changes never hide electrical changes."""
+    intent=preview(before,request)
+    require(before['project']==after['project'] and before['evidence_level']==after['evidence_level'],
+            '工程或证据等级变化')
     a,ao=index(before);b,bo=index(after)
+    require(set(after['pages'])=={request['from'],request['to']}, '页清单变化')
+    for page,v in before['pages'].items():
+        require(v.get('uuid')==after['pages'][page].get('uuid'), '源页身份变化')
+    for port in intent['ports']:
+        entries=after['pages'][port['page']]['ports']
+        require(len(entries)==1, '缺端口或额外端口')
+        if after['evidence_level']=='client-readback':
+            require(entries[0].get('at')==port['at'], '端口落点变化')
     require(set(a)==set(b), '整工程端点变化')
     changes=[]
     for pin,p in a.items():

@@ -136,3 +136,92 @@ if __name__ == "__main__":
     ]:
         ok = has_api(cls, method)
         print(f"{'有' if ok else '无'}  {cls}.{method}")
+
+
+def migration(session, args):
+    return query(["invoke", "--session", session, "--code-file",
+                  str(Path(__file__).with_name("migrate.js")), "--args", json.dumps(args),
+                  "--timeout", "90000"], 100)
+
+
+def validate_sheet(path):
+    result = query(["format", "validate", "--file", str(path)])
+    if result.get("ok") is not True:
+        raise ValueError(str(result.get("problems"))[:600])
+    return result["summary"]
+
+
+def source_page(reg):
+    return (Path(reg['path']).parent/'sch/Schematic1/P1.esch2').read_bytes()
+
+
+def transfer_records(reg, targets, selected, folder, initial):
+    """Relocate unchanged records only in the closed, newly seeded two-page fixture."""
+    from groups import require
+    from measure import dump
+
+    def split(data, uuid):
+        libs, page = {}, []
+        dest = None
+        for line in data.splitlines(keepends=True):
+            if not line.strip():
+                continue
+            header, body = line.decode().rstrip().split('||', 1)
+            h = json.loads(header)
+            if h['type']=='DOCHEAD':
+                meta = json.loads(body[:-1])
+                require(not page,'页后出现额外文档')
+                if meta['docType']=='SCH_PAGE':
+                    require(meta['uuid']==uuid,'图页身份不符')
+                    dest = page
+                else:
+                    key = (meta['docType'],meta['uuid'])
+                    require(key not in libs,'重复库文档')
+                    dest = libs[key] = []
+            dest.append(line.rstrip().removesuffix(b'|') + b'|\n')
+        require(page,'缺图页记录')
+        return libs,page
+
+    path = Path(reg['path'])
+    files = [path.parent/'sch'/'Schematic1'/(t['name']+'.esch2') for t in targets]
+    require([t['name'] for t in targets]==['P1','P2'] and reg['created_for_test'] is True
+            and reg['target']==targets[0] and path.stem.startswith('SchBeauty-Stage4-')
+            and all(f.resolve()==f for f in files) and set(path.parent.rglob('*.esch2'))==set(files),
+            '非独立双页测试工程')
+    originals = [f.read_bytes() for f in files]
+    require(originals[0]==initial,'源页已变化')
+    (libs,src),(other,dst) = [split(data,t['page']) for data,t in zip(originals,targets)]
+    remain, moved, found = [],[],set()
+    for line in src:
+        header,body = line.decode().rstrip().split('||',1)
+        h = json.loads(header)
+        kind = h['type']
+        require(kind in ('DOCHEAD','META','WIRE','LINE','ATTR','COMPONENT'),'未知记录 '+kind)
+        v = json.loads(body[:-1])
+        key = h.get('id')
+        owner = v.get('parentId',v.get('lineGroup',key))
+        if owner in selected:
+            require(not v.get('locked') and not v.get('groupId'),'锁定或共享图元')
+            moved.append(line)
+            if kind in ('WIRE','COMPONENT'):
+                found.add(key)
+        else:
+            remain.append(line)
+    require(found==set(selected),'迁移归属与磁盘不符')
+    def pack(lib,rows):
+        return b''.join(line for doc in [*lib.values(),rows] for line in doc)
+    changes = [pack(libs,remain),pack({**libs,**other},dst+moved)]
+    checks = []
+    for f,data,old in zip(files,changes,originals):
+        (folder/('original-'+f.name)).write_bytes(old)
+        candidate = folder/f.name
+        candidate.write_bytes(data)
+        checks.append(validate_sheet(candidate))
+    dump(dict(records=len(moved),checks=checks),folder/'validation.json')
+    require(not any(r['path'] and Path(r['path']).resolve()==path for r in sessions())
+            and originals==[f.read_bytes() for f in files], '会话或基线变化')
+    for f,data in zip(files,changes):
+        tmp = f.with_suffix('.pending')
+        with tmp.open('xb') as stream:
+            stream.write(data)
+        tmp.replace(f)

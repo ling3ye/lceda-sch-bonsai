@@ -15,6 +15,10 @@ from emit import isolated
 
 def build(spec, mappings, name, folder):
     planned=plan(spec,mappings)
+    return _build(planned,name,folder,audit)
+
+
+def _build(planned,name,folder,verify):
     require(re.fullmatch(r'SchBeauty-Stage4-[A-Za-z0-9-]+',name), '测试名称不符')
     require(not folder.exists(), '记录已存在，禁止重试现场')
     folder.mkdir(parents=True)
@@ -46,7 +50,7 @@ def build(spec, mappings, name, folder):
         receipt=eda.draw(sid,dict(target=target,fields=FIELDS,baseline=raw['objects'],action=dict(plan=planned)))
         dump(receipt,folder/'receipt.json')
         after=collect(sid,target);dump(after,folder/'after.json')
-        result=audit(after,planned);dump(result,folder/'result.json')
+        result=verify(after,planned);dump(result,folder/'result.json')
         return dict(path=str(path),target=target,result=result)
     except Exception as e:
         dump(dict(complete=False,path=str(path),error=str(e)),folder/'incomplete.json')

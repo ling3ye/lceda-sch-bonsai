@@ -158,3 +158,13 @@ HackRF One 实测：芯片引脚间距 0.1 inch，标签短线 0.3 inch，去耦
 - `~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Port-Missing/SchBeauty-Stage4-Port-Missing.eprj3`
 
 资料在 `~/Documents/SchBeauty-Stage4-Acceptance/`，真实图片与 PADS、设计/计划、写入前后、重开回读、失败隔离说明分别保留；开发 API 查询和原始日志在忽略的 out/stage4。没有通用事务回滚保障。未验证保身份迁移、层次/隔离域、隐藏脚、多单元、复杂器件、自动绕障及完整锁状态/文字碰撞；完整线宽图例与 PCB 规则未实现。
+
+## 2026-12-17 第 14 轮补完
+
+从 1bd26bb 干净工作区继续。客户端仍为 4.1.128.eafc08c8，HALF_OFFLINE，doctor 连接和版本匹配。没有直接迁移 API，改用同一新建项目的两份闭合图页记录流转移原图元。所有 EDA 调用和图页读写经 eda.py。先核实格式文档、保存与落盘屏障，再校验两份候选流，复查会话和原始字节后替换。只开放新建的固定指示支路，未扩展已有用户工程的写权限。
+
+Move14A 暴露末条记录缺分隔符和原采集器未读取 netport 脚的问题。前者在写入前处理，后者导致验收中止，留存 out/m14a/move/incomplete.json。补采端口脚后另建 Move14B，验证成功。最终 SchBeauty-Stage4-Migration14 再次通过，新增了端口落点、页身份、迁移前后原始对象与 Channel ID 核对。两页文件各有 1 项默认画布警告和 1 项外部引用提示，无格式错误。具体结果见[第 14 轮补测](../evals/stage4.md)。
+
+真实交付工程位于 ~/Documents/LCEDA-Pro/projects/SchBeauty-Stage4-Migration14/SchBeauty-Stage4-Migration14.eprj3。原图、两页截图及独立重开证据位于 ~/Documents/SchBeauty-Stage4-Acceptance/Migration14/。全量 168 项通过，含排块 8 项。仅关闭本次新建的后台会话。开始时有三个既有活动会话，结束检查时有两个，未对既有会话发出操作。
+
+补测使用两个独立新对话。Move14B 的盲测覆盖正反向追脚和三类反例。交付工程由独立复测对话在允许读取设计与库映射后执行完整 verify_migration.py，退出码 0，确认 CTRL 接到 P2 的 R7.1。两次均只读回读包，客户端操作由开发对话完成。

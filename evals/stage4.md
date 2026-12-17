@@ -35,11 +35,11 @@ python3 scripts/build.py evals/drawing/eight.json evals/drawing/library.json \
 
 ## 第 14 轮
 
-**部分完成**：对象/端口映射预演、两页完整范围检查、按作用域双向追脚、整工程离线比较已实现。两页 CTRL/RETURN 专用探针真实新画并回读，固定 J1/J2 共 4 脚；CTRL=J1.1/J2.1，RETURN=J1.2/J2.2。OUT/IN 的 Name、Net、工程库符号与脚类型、实际锚点和实线均核实。PADS/JLCEDA 分区一致。
+**首版 1bd26bb 的范围**　对象/端口映射预演、两页完整范围检查、按作用域双向追脚、整工程离线比较已实现。两页 CTRL/RETURN 专用探针真实新画并回读，固定 J1/J2 共 4 脚；CTRL=J1.1/J2.1，RETURN=J1.2/J2.2。OUT/IN 的 Name、Net、工程库符号与脚类型、实际锚点和实线均核实。PADS/JLCEDA 分区一致。
 
 实测漏第二页端口时，默认同原理图内 CTRL 仍在网表合并。因此修正 paging.md 的“无端口不能跨页”绝对说法。trace 仍明确拒绝缺端口，连接一致不能替代可追踪性验收。同名异域、缺页、错误方向、额外端点、未知端口接线与作用域语义的拦截为离线验证；层次/隔离域没有真实验证。
 
-当前公开文档没有核实到能迁移单个完整模块并保留器件身份的接口。未用删建器件冒充迁移，**未进行真实模块跨页迁移**。模拟 before/after 不证明真实写入；只保留迁移预演，明确未验证。
+首版当时没有核实到能迁移单个完整模块并保留器件身份的接口。未用删建器件冒充迁移，**未进行真实模块跨页迁移**。模拟 before/after 不证明真实写入；只保留迁移预演，明确未验证。
 
 ```sh
 python3 scripts/paging.py preview evals/paging/before.json evals/paging/request.json
@@ -81,4 +81,32 @@ Single-Pass 与 Eight 是较早通过版；Delivery 收紧随通道数变化的�
 
 验收资料 `~/Documents/SchBeauty-Stage4-Acceptance/`，含 Single-Delivery、Eight-Delivery 的计划、预览、写入前后、重开、真实 PNG、PADS；Ports/Ports-Missing 包含双页真实证据及专项核对。Quarantine 存失败说明与指向原工程的路径，原现场完整保留。本机 API 文档查询在仓库 out/stage4，忽略产物不进 git。
 
-局限：保身份迁移未验证；通用多页/层次作用域、隐藏脚、多单元、复杂器件、自动绕障、完整锁枚举、完整文字碰撞与线宽图例/PCB 规则仍未实现或未验证。新绘只接受空白独立单页，缺关键设计信息不能套用样例。
+首版局限包括保身份迁移未验证、通用多页/层次作用域、隐藏脚、多单元、复杂器件、自动绕障、完整锁枚举、完整文字碰撞与线宽图例/PCB 规则仍未实现或未验证。新绘只接受空白独立单页，缺关键设计信息不能套用样例。
+
+## 第 14 轮补测 · 保留原图元的真实迁移
+
+本节更新首版结论。4.1.128.eafc08c8 半离线模式，新建 SchBeauty-Stage4-Migration14。由客户端建立 P1 基线，明确外部驱动由 J1.1 接入。CTRL 在同页两端已有独立引线。迁移前后及重开均有 3 个器件、6 个引脚、3 个网络。
+
+| 核对项 | 迁移前 | 保存并重开后 |
+|---|---|---|
+| 接口 J1 | P1，gge1 | P1，gge1 |
+| 电阻 R7 | P1，gge2 | P2，gge2 |
+| LED D2 | P1，gge3 | P2，gge3 |
+| CTRL | J1.1、R7.1 | J1.1 经 P1 OUT、P2 IN 接 R7.1 |
+| N17 | R7.2、D2.1 | 原实线整体迁至 P2 |
+| GND | J1.2、D2.2 | 两页保留本地地符号，原端点不变 |
+
+6 个主图元连同线段和属性共迁移 70 条记录。范围外 4 个主图元及其属性无可见或电气差异。器件 PrimitiveId 和 UniqueId 保持，R7 和 D2 的 Channel ID 从 $1I3、$1I4 变为 $2I1、$2I2。图纸时间、派生属性 ID 不作字节比较。两页格式校验各零错误，有默认画布缺省警告 COMPANION_MISSING 和单文件无法核实外部原理图引用的提示 REF_UNVERIFIABLE。重开按实际工程、原理图和页 UUID 核对归属。
+
+```sh
+python3 scripts/migrate.py --name SchBeauty-Stage4-AnotherMove --journal out/another-move
+python3 evals/verify_migration.py ~/Documents/SchBeauty-Stage4-Acceptance/Migration14
+python3 tests/test_migration.py
+python3 tests/test_paging.py
+```
+
+第一条只在已授权新建的测试范围内使用，每次换名和目录。第二条只读已有原始回读包。专项验收仅适用这套固定设计。真实写入不接收外部工程路径。按[分页说明](../references/paging.md)检查限制。两次替换无法保证跨文件原子性。
+
+本轮补充 11 项回归，全部 Python 152 项及 JavaScript 16 项通过。独立对话 01a28462-e470-71b0-a567-ad48b92ab103 复核 Move14B 原始包，正确追到 R7.1。分别对写后和重开数据模拟漏端口、同名异域、缺页，6 次均拒绝。
+
+补测使用两个独立新对话。Move14B 的盲测覆盖正反向追脚和三类反例。交付工程由独立复测对话在允许读取设计与库映射后执行完整 verify_migration.py，退出码 0，确认 CTRL 接到 P2 的 R7.1。两次均只读回读包，客户端操作由开发对话完成。

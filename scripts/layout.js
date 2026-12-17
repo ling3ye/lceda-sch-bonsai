@@ -22,9 +22,9 @@ for (const [kind, keys] of Object.entries(fields)) {
         for (const key of keys) row[key] = item["getState_"+key]() ?? null;
         const id = row.PrimitiveId;
         if (!id || objects[id]) throw Error("图元 ID 异常");
-        if (row.ComponentType === "part") {
+        if (["part","netport"].includes(row.ComponentType)) {
             row.pins = await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(id);
-            if (!action) {
+            if (!action && row.ComponentType === "part") {
                 const sym = row.Symbol;
                 const g = await eda.lib_Symbol.getGeometry(sym.uuid,'project',row.SubPartName);
                 library[row.Designator] = g?.pins.map(p=>[p.pinNumber,p.pinName]);
