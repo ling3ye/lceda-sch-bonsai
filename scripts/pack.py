@@ -11,7 +11,8 @@ from __future__ import annotations
 
 
 def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
-         mode: str = "masonry") -> tuple[list[dict], int]:
+         mode: str = "masonry",
+         page_width: int | None = None) -> tuple[list[dict], int]:
     """给每个块算出左上角坐标。
 
     blocks: [{"id": ..., "w": ..., "h": ...}]，已按信号顺序排好
@@ -19,12 +20,20 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
         masonry  瀑布流：每块放进当前最矮的一列。省纸，但后面的块可能排到
                  前面块的左边。
         rows     同行顶对齐，放满一行换行。阅读顺序严格，矮块下面会留空白。
+        bands    功能带：同一 band 的块占一列，自上而下堆叠；band 按首次
+                 出现的顺序从左到右排。相关的块不会被打散。cols 不参与。
+    page_width: 只在 bands 模式下使用。一行放不下时，整个带换到下一行。
     返回 (带 x、y、col 的块列表, 内容总高度)
     """
     if cols < 1:
         raise ValueError("cols 至少为 1")
     if not blocks:
         return [], 0
+
+    if mode == "bands":
+        return _pack_bands(blocks, gap, page_width)
+    if mode not in ("masonry", "rows"):
+        raise ValueError(f"未知的 mode：{mode}")
 
     col_w = max(b["w"] for b in blocks) + gap
     col_bottom = [0] * cols
@@ -37,7 +46,7 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
             col = col_bottom.index(min(col_bottom))
             x, y = col * col_w, col_bottom[col]
             col_bottom[col] = y + block["h"] + gap
-        elif mode == "rows":
+        else:
             if row_x > 0 and row_x + block["w"] > cols * col_w:
                 row_y += row_h + gap
                 row_x, row_h = 0, 0
@@ -45,8 +54,6 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
             x, y = row_x, row_y
             row_x += block["w"] + gap
             row_h = max(row_h, block["h"])
-        else:
-            raise ValueError(f"未知的 mode：{mode}")
 
         placed.append({**block, "x": x, "y": y, "col": col})
 
@@ -57,6 +64,32 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
     return placed, height
 
 
+def _pack_bands(blocks: list[dict], gap: int,
+                page_width: int | None) -> tuple[list[dict], int]:
+    """功能带排块。band 相同的块进同一列，列宽取带内最宽的块。"""
+    bands: dict[object, list[dict]] = {}
+    for block in blocks:
+        bands.setdefault(block.get("band", 0), []).append(block)
+
+    placed: list[dict] = []
+    x, row_top, row_h = 0, 0, 0
+
+    for col, group in enumerate(bands.values()):
+        col_w = max(b["w"] for b in group)
+        if page_width is not None and x > 0 and x + col_w > page_width:
+            row_top += row_h + gap
+            x, row_h = 0, 0
+        y = row_top
+        for block in group:
+            placed.append({**block, "x": x, "y": y, "col": col})
+            y += block["h"] + gap
+        row_h = max(row_h, y - gap - row_top)
+        x += col_w + gap
+
+    height = max((p["y"] + p["h"] for p in placed), default=0)
+    return placed, height
+
+
 def overflow(height: int, page_height: int) -> int:
     """内容高度超出页面多少。返回值大于 0 说明这一页放不下。"""
     return height - page_height
@@ -64,12 +97,12 @@ def overflow(height: int, page_height: int) -> int:
 
 if __name__ == "__main__":
     demo = [
-        {"id": "充电", "w": 120, "h": 150},
-        {"id": "升压", "w": 120, "h": 64},
-        {"id": "振荡", "w": 120, "h": 86},
-        {"id": "指示", "w": 120, "h": 64},
+        {"id": "充电", "w": 120, "h": 150, "band": 0},
+        {"id": "升压", "w": 120, "h": 64, "band": 0},
+        {"id": "振荡", "w": 120, "h": 86, "band": 1},
+        {"id": "指示", "w": 120, "h": 64, "band": 1},
     ]
-    for mode in ("masonry", "rows"):
+    for mode in ("masonry", "rows", "bands"):
         result, total = pack(demo, cols=2, gap=10, mode=mode)
         print(f"--- {mode}，总高 {total} ---")
         for b in result:
