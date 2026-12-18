@@ -31,7 +31,7 @@ def fixture():
         ('CTRL',[370,700,430,700]),('N17',[470,700,530,700]),
         ('GND',[570,700,610,700,610,650])]]
     p['flags'] = [['Ground','GND',250,680],['Ground','GND',610,650]]
-    return {k:p[k] for k in ('design','parts','wires','flags')}
+    return dict(migrationFixture=True, **{k:p[k] for k in ('design','parts','wires','flags')})
 
 
 def seed(name,folder):

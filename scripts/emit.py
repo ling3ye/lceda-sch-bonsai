@@ -1,4 +1,4 @@
-"""单页、独立后台测试工程。默认仅生成一次操作的预演。"""
+"""单页局部编辑，按目标路径自动选择会话。默认仅生成一次操作的预演。"""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import eda
+from edit_session import edit_session
 from route import route, check_route
 from translate import check_move, movement, shift
 from compare import compare
@@ -162,8 +163,15 @@ def isolated(session, raw, registration):
     )
 
 
-def execute(session, raw, registration, design, action, folder):
-    isolated(session, raw, registration)
+def execute(session, raw, registration, design, action, folder, *, binding=None):
+    def validate(snapshot):
+        if binding is None:
+            isolated(session, snapshot, registration)
+        else:
+            require(binding.path == Path(snapshot["path"]).resolve(), "工程路径不符")
+            binding.verify(session, snapshot["target"])
+
+    validate(raw)
     now = collect(session, raw["target"])
     if folder.exists():
         result = read(folder / "result.json") if (folder / "result.json").exists() else {}
@@ -181,17 +189,20 @@ def execute(session, raw, registration, design, action, folder):
         "基线过期",
     )
     require(compare(verified(raw, design), verified(now, design))["accept"], "网表已变化")
-    isolated(session, now, registration)
+    validate(now)
     require(
         not folder.resolve().is_relative_to(Path(raw["path"]).resolve().parent),
         "操作记录必须在工程外",
     )
     folder.mkdir()
-    dump(dict(action=action, target=raw["target"]), folder / "intent.json")
+    dump(dict(action=action, target=raw["target"], session=session,
+              mode=binding.mode if binding else "isolated"), folder / "intent.json")
+    dump(now, folder / "before.json")
     try:
         receipt = eda.layout(
             session,
             dict(fields=FIELDS, target=raw["target"], action=action, baseline=raw["objects"]),
+            **({"binding": binding} if binding else {}),
         )
         dump(receipt, folder / "receipt.json")
         after = collect(session, raw["target"])
@@ -214,7 +225,7 @@ def main():
     p.add_argument("--net")
     p.add_argument("--delta", type=int, nargs=2)
     mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--apply", metavar="SESSION")
+    mode.add_argument("--apply", nargs="?", const="auto", metavar="SESSION")
     mode.add_argument("--after", type=Path)
     p.add_argument("--registration", type=Path)
     p.add_argument("--journal", type=Path)
@@ -232,13 +243,17 @@ def main():
             json.dumps(audit(raw, after, design, action, dict(created=created)), ensure_ascii=False)
         )
     if args.apply:
-        require(args.registration and args.journal, "缺测试身份或操作目录")
-        print(
-            json.dumps(
-                execute(args.apply, raw, read(args.registration), design, action, args.journal),
-                ensure_ascii=False,
-            )
-        )
+        require(args.journal, "缺操作目录")
+        if args.registration:
+            require(args.apply != "auto", "独立测试登记需要指定会话")
+            result = execute(args.apply, raw, read(args.registration), design, action, args.journal)
+        else:
+            require(args.apply == "auto", "自动选择请使用 --apply，指定测试会话需登记")
+            with edit_session(raw["path"], raw["target"]) as binding:
+                print(binding.mode, binding.session, flush=True)
+                result = execute(binding.session, raw, None, design, action, args.journal,
+                                 binding=binding)
+        print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":

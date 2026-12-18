@@ -36,9 +36,9 @@ python3 scripts/emit.py --raw RAW --plan PLAN --design DESIGN --group ID --op ro
 
 ## 写入门槛
 
-仅用于已确认路径的独立新建或隔离测试工程，且客户端与桥接版本、当前编辑器、模式、方法文档均已核对。原工程、用户会话、工程 ID 复用、手改入口文件、未确认锁定范围、基线过期一律不写。4.1.128 本次未查到所有图元的通用锁状态，必须按已核实的分组和对象锁清单执行。不得以空清单代表未知。确认无其他编辑者、自动后台编辑或未保存更改。
+仅用于已确认路径的用户指定工程，且客户端与桥接版本、当前编辑器、模式、方法文档均已核对。身份冲突、手改入口文件、未确认锁定范围、基线过期一律不写。4.1.128 本次未查到所有图元的通用锁状态，必须按已核实的分组和对象锁清单执行。不得以空清单代表未知。确认无其他编辑者、自动后台编辑或未保存更改。
 
-1. 用 eda.py 查询 session list、doctor、mode query、invoke --help 和 doc api，核对 layout.js、emit.js 所用的类、方法与返回值。用独占 CLI 后台会话，核实真实 .eprj3 路径和目标。等待自动 ID 生成后重新采集。不要为了通过检查自行设定隔离身份。把**创建时已独立记录**的路径 path、target 身份对象、原工程 original_project UUID、created_for_test 真值保存在工程外 REG。它是操作记录，不能代替实际确认。
+1. 用 eda.py 查询 session list、doctor、mode query、invoke --help 和 doc api，核对 layout.js、emit.js 所用的类、方法与返回值。按[编辑会话](drawing.md#编辑会话)选择实时或后台模式。等待自动 ID 生成后重新采集。仅旧版隔离测试流程需要 REG，不得自行设定隔离身份。把**创建时已独立记录**的路径 path、target 身份对象、原工程 original_project UUID、created_for_test 真值保存在工程外 REG。它是操作记录，不能代替实际确认。
 2. DESIGN 必须来自独立确认的完整单页设计。parts 以位号索引，含 unit、value、source（Value 或明确指定 Name）、pins（脚号和脚名二元数组）。nets 按显式原名索引，含 role（signal、power、ground）和 pins（位号.脚号数组）。仅支持单单元、全接通、无隐藏脚、无端口、所有网络有名、无其他关联引用的简单设计。逐项核对设计、工程库全部脚、JLCEDA v2、PADS 和实际线端。只在此已核实范围生成比较视图，禁止修改原始快照 coverage。多页、复杂库、未确认锁与引用只给建议。
-3. 核对预演清单。已授权执行时追加 `--apply S --registration REG --journal JOB`，JOB 是工程外本次操作专用的新目录路径。脚本重读身份、对象及网表，在同一 invoke 内再查当前页和图元。保存后等待 waitForAllDocsConsistent 和 waitForPersistReady，再采集到 JOB/after.json，核对成功才有 result.json。以 receipt.created 记录新对象。复用相同输入和 JOB 会核对现状后跳过写入，重开若派生 ID 变化会保守拒绝。下一项操作使用新的回读基线、已更新的归属及新的 JOB。
-4. 没有通用事务回滚。报错、超时、未完成目录、incomplete.json 或差异时，报告证据和失败副本路径，隔离整个副本，不换目录绕过或重放操作。超时不代表执行已停止。成功后核实实际落盘和重开回读，仅关闭自己创建的后台会话。只把图用于观感判断。
+3. 核对预演清单。已授权执行时默认追加 `--apply --journal JOB`，按 raw.path 和 raw.target 自动选择并复核会话。旧版独立测试可显式使用 `--apply S --registration REG --journal JOB`，JOB 是工程外本次操作专用的新目录路径。脚本重读身份、对象及网表，在同一 invoke 内再查当前页和图元。保存后等待 waitForAllDocsConsistent 和 waitForPersistReady，再采集到 JOB/after.json，核对成功才有 result.json。以 receipt.created 记录新对象。复用相同输入和 JOB 会核对现状后跳过写入，重开若派生 ID 变化会保守拒绝。下一项操作使用新的回读基线、已更新的归属及新的 JOB。
+4. 没有通用事务回滚。报错、超时、未完成目录、incomplete.json 或差异时，报告证据和目标路径，停止写入，不换目录绕过或重放操作。超时不代表执行已停止。成功后核实实际落盘并在同一会话回读，仅关闭自己创建的后台会话。只把图用于观感判断。

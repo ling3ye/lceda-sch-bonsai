@@ -201,3 +201,63 @@ Move14A 暴露末条记录缺分隔符和原采集器未读取 netport 脚的问
 ### 边界
 
 本次未在真实客户端上创建新的 CLI 无头会话，因此 `origin: "cli"` 与 `headless: true` 的实际返回只由单元测试的夹具覆盖，未做真实写入复验；官网在线比较到更新版本的路径同样只有单元测试（离线页面返回 418）。启动检查只查询版本和命令帮助，不打开工程、不上传设计数据。
+
+## 2026-12-18 默认编辑模式、线宽强制与网络归属
+
+起点 7863dac，工作区带未提交改动。本次四件事：按工程路径选择编辑会话、新绘强制线宽计划与图例、电源输入与反馈标注、网络归属与接口命名规则重写。仓库内没有本次真实客户端验收记录，`out/` 无新产物；下面只是代码、文档与离线测试的结论。
+
+### 默认编辑模式
+
+| 文件 | 内容 |
+|---|---|
+| `scripts/edit_session.py` | 新增。按完整 `.eprj3` 路径查 `session list`：唯一可见会话判为 `live` 并复用；无会话才 `open --headless true` 后台打开并等待初始化；多个会话、已有后台实例或模式不明即报错。`verify()` 核对会话、图页身份与当前文档，退出时先复核归属再关闭本次创建的后台会话。直接运行只查询，不打开不写入 |
+| `scripts/emit.py` | `--apply` 改为可选参数，默认 `auto`；无 `--registration` 时经 `edit_session` 自动选择并复核会话，写前校验改走 `binding.verify`；`intent.json` 记录 session 与 mode，新增 `before.json`。旧版隔离测试仍可显式给会话与登记 |
+| `scripts/eda.py` | `layout()` 增加 `binding` 参数，有 binding 时以 `binding.verify` 取代 `require_hidden` |
+| `scripts/provision.js` | `setup` 支持按图页 UUID 过滤 |
+| `references/drawing.md` `layout.md` `README.md` `SKILL.md` | 新增“编辑会话”与“默认编辑模式”：已打开则当前会话实时编辑，未打开或新建才后台无头；目标不唯一、已有其他后台实例、图页切换或基线改变即停，不自动换模式重试。局部写入范围由“独立测试工程”改为“用户指定工程” |
+
+### 新绘线宽与图例强制
+
+| 文件 | 内容 |
+|---|---|
+| `scripts/widths.py` | 新增。计划校验（十级递增 mm、段 ID 唯一、1～10 级、同网同功能同级、参考／已验证／待核三态、参考目标不得当已验证下限、待核须写原因）；非电气图例（24 条文字加 10 个实心矩形，高度等于等级）；`audit_legend` 逐条回读图例；逐段 `audit`；生成 `net-class.md`；`rendered()` 从导出 SVG 按线段 ID 取实际宽度，绕开 4.1.128 画布按组只返回第一段宽度的问题 |
+| `scripts/draw.py` | 计划升为 schema 2，`widths` 覆盖全部网络才生成 `widthPlan` 与 `legend`；`audit` 要求线宽计划、图例回读与逐段一致；预览按等级画线宽，缺计划时标出 build blocked |
+| `scripts/build.py` | 创建会话前拒绝缺级计划（缺地网也拒），核对导线与分段一一对应及图例 API，写出 `net-class.md` |
+| `scripts/draw.js` | 非迁移夹具必须有 10 条示意条、24 条文字、每根导线 1～10 整数宽度；图例只用矩形与文字 |
+| `scripts/migrate.py` | 回归夹具标记 `migrationFixture`，跳过线宽要求；迁移夹具不作新绘交付 |
+| `evals/drawing/single-widths.json` | 新增带 `widths` 的固定模板样例 |
+| `references/wire-width.md` `new-drawing.md` `checklist.md` `SKILL.md` `README.md` | 新增“执行与验收”：写前列分段计划、每页留图例区、逐段回读；缺定级依据只允许预览，禁止静默用默认值落图 |
+
+### 电源输入与反馈标注
+
+| 文件 | 内容 |
+|---|---|
+| `references/feedback.md` | 新增。一条说明只解释一个节点：VIN 写在输入脚或去耦电容旁（如 `VIN1 = VSYS`），FB 写在取样支路引出端（如 `AXP_DC1 → FB1 (U1.21) 反馈采样`）。禁止 VIN 与 FB 混写、无说明的采样短线、为标注虚造网络；跨电阻按两侧实际网络分别标注 |
+| `scripts/check_feedback.py` | 新增。离线核对通道清单：混写、端点网名、库引脚名、标注框内恰好一次、反馈支路线端落在取样网。写前与回读各跑一次 |
+| `evals/drawing/axp-feedback.json` | 新增 AXP2101 DC1～4 通道清单示例，坐标仅适用该图 |
+
+### 网络归属与命名
+
+| 文件 | 内容 |
+|---|---|
+| `references/drawing.md` | “按芯片归属命名网络”改写为“网络归属与命名”：先列接口、芯片、系统公共网络的归属表；USB-C 受电口默认 `USB_CC1`、`USB_CC2`、`USB_VBUS`，CC1 与 CC2 不合网；直连 PMIC 沿用接口名，串入保护芯片才出现 `TPS_OUT`；新增“可复制模块与总线”（私有总线按模块或实例加前缀，禁止裸 `I2C_SDA` 等）和“写前与回读检查” |
+| `scripts/check_net_names.py` | 新增。按独立编制的 `owners.json` 逐端点核对设计 nets 或 JLCEDA v2；拦截裸通用总线名，私有接口须有模块前缀，共享须写明设计依据 |
+| `evals/drawing/usb-c-names.json` `module-i2c.json` | 新增归属表示例 |
+| `SKILL.md` | 增加接口隔离一节，触发词补 USB-C 前缀、VIN 输入标注、FB 反馈采样支路 |
+
+### 测试
+
+新增 `tests/test_edit_session.py` 6 项、`test_feedback.py` 6 项、`test_net_names.py` 8 项、`test_widths.py` 8 项，`test_draw_js.js` 新增 3 项。
+
+- `python3 -m unittest discover -s tests` 179 项通过，不含 `test_pack.py` 自带运行器的 8 项。
+- 逐个运行旧 `tests/test_*.py` 仍为 159 项通过。
+- `node --test tests/test_*_js.js` 19 项通过。
+- 合计 206 项（Python 187、JavaScript 19）。
+
+### 边界与未验证
+
+- 四个新测试文件没有 `__main__` 入口。`python3 tests/test_widths.py` 这类逐个运行会静默通过 0 项，按仓库既有习惯会漏掉这 28 项，必须用 `python3 -m unittest discover`。
+- `emit.py` 的 `--apply` 自动会话路径、`eda.layout` 的 binding 分支、`build.py` 与 `draw.js` 的真实图例写入没有新增离线测试，现有 `test_emit.py` 与 `test_draw_js.js` 只覆盖夹具。
+- 本次未附真实客户端验收包：没有实时编辑、线宽图例写入或反馈标注的真实回读记录。本机 `AXP2101-Linear-Test-V1` 的 `Schematic1_5` 在 12-18 08:43 有改动，但仓库内无对应日志，未据此宣称实测。
+- `widths.rendered` 依赖 4.1.128 导出 SVG 的 `c_partid`、`data-group-id`、`id` 结构；`check_feedback` 的坐标与通道清单来自示例图，换工程须按实际库脚号和位置重建。
+- 实时编辑直接改用户已打开的工程，没有通用回滚；失败保留现场，不重放、不关闭或重开用户窗口。

@@ -7,6 +7,7 @@ import re
 import time
 from pathlib import Path
 import eda
+import widths
 from draw import plan, audit, svg
 from groups import require, read
 from measure import collect, dump, FIELDS
@@ -15,15 +16,24 @@ from emit import isolated
 
 def build(spec, mappings, name, folder):
     planned=plan(spec,mappings)
+    require(planned['widthPlan'] and planned['legend'], '禁止新绘：缺完整线宽计划和图例，'+str(planned['pending']))
     return _build(planned,name,folder,audit)
 
 
 def _build(planned,name,folder,verify):
+    if not planned.get('migrationFixture'):
+        require(planned.get('widthPlan') and planned.get('legend')==widths.legend(planned['widthPlan']), '缺线宽计划或图例不符')
+        require([(w['net'],w['line'],w['width']) for w in planned['wires']]==
+                [(s['net'],s['line'],s['level']) for s in planned['widthPlan']['segments']], '线宽覆盖不全')
+        for kind in ('Text','Rectangle','Wire'):
+            require(eda.has_api('SCH_Primitive'+kind,'create'), '缺图例或导线 API')
     eda.check_ready()
     require(re.fullmatch(r'SchBeauty-Stage4-[A-Za-z0-9-]+',name), '测试名称不符')
     require(not folder.exists(), '记录已存在，禁止重试现场')
     folder.mkdir(parents=True)
     dump(planned,folder/'plan.json');(folder/'preview.svg').write_text(svg(planned))
+    if planned.get('widthPlan'):
+        (folder/'net-class.md').write_text(widths.report(planned['widthPlan']))
     sid=None;path=None
     try:
         s=eda.query(['open','--headless','true']);sid=s['sessionId']

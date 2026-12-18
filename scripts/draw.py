@@ -8,6 +8,7 @@ from pathlib import Path
 
 from groups import require, read
 from evidence import verified
+import widths as policy
 
 
 def pinmap(mapping):
@@ -134,7 +135,8 @@ def plan(spec, mappings, occupied=None):
                 hit=(a[1]==z[1] and bottom_box<a[1]<top and max(min(a[0],z[0]),left)<min(max(a[0],z[0]),right)) or (a[0]==z[0] and left<a[0]<right and max(min(a[1],z[1]),bottom_box)<min(max(a[1],z[1]),top))
                 require(not hit, '计划导线穿过符号本体 '+p['ref'])
     design=dict(parts=parts,nets={n:dict(pins=ps,role='power' if n==power else 'ground' if n==ground else 'signal') for n,ps in nets.items()})
-    return dict(schema=1,design=design,parts=placements,wires=lines,channels=mapping,flags=[['Power',power,390,780],['Ground',ground,610,bottom]],pending=['电压、设计电流、PCB 物理线宽待核']+[n+' 显示线宽使用客户端默认，未定级' for n in nets if n not in widths])
+    wp=policy.indicator_plan(lines,widths,design) if set(widths)==set(nets) else None
+    return dict(schema=2,widthPlan=wp,legend=policy.legend(wp) if wp else None,design=design,parts=placements,wires=lines,channels=mapping,flags=[['Power',power,390,780],['Ground',ground,610,bottom]],pending=['电压、设计电流、PCB 物理线宽待核']+[n+' 显示线宽使用客户端默认，未定级' for n in nets if n not in widths])
 
 
 def line_union(lines):
@@ -159,6 +161,8 @@ def line_union(lines):
 
 
 def audit(raw, planned):
+    require(planned.get('widthPlan') and planned.get('legend'), '缺完整线宽计划或图例')
+    policy.audit_legend(planned['widthPlan'],list(raw['objects'].values()))
     view=verified(raw,planned['design'])
     actual_lines=[]
     for row in raw['objects'].values():
@@ -175,18 +179,28 @@ def audit(raw, planned):
         require([r['X'],r['Y']]==p['at'],p['ref']+' 放置不符')
         require(r['Component']['name']==p['device']['name'] and r['Footprint']['name']==p['device']['footprint']['name'],p['ref']+' 库或封装不符')
         require({x['pinNumber']:[x['x'],x['y']] for x in r['pins']}==p['pins'],p['ref']+' 真实锚点不符')
+    require(planned['legend']==policy.legend(planned['widthPlan']), '线宽图例与计划不符')
+    require([(w['net'],w['line'],w['width']) for w in planned['wires']] ==
+            [(s['net'],s['line'],s['level']) for s in planned['widthPlan']['segments']], '导线与分级计划不符')
     for w in planned['wires']:
-        if w['width'] is not None:
-            require(all(r['LineWidth']==w['width'] for r in raw['objects'].values() if r['kind']=='Wire' and r['Net']==w['net']), '线宽回读不符')
+        matches = [r for r in raw['objects'].values() if r['kind']=='Wire' and r['Net']==w['net']]
+        require(matches and all(r['LineWidth']==w['width'] for r in matches), '线宽回读不符')
     return dict(status='一致',parts=len(rows),pins=sum(len(p['pins']) for p in view['parts']),nets=len(view['nets']),channels=planned['channels'],pending=planned['pending'])
 
 
 def svg(p):
     from html import escape
-    rows=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 0 600 630"><rect x="130" y="0" width="600" height="630" fill="white"/>']
+    rows=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 0 1020 630"><rect x="130" y="0" width="1020" height="630" fill="white"/>']
     for w in p['wires']:
         xy=list(zip(w['line'][::2],w['line'][1::2]));points=' '.join(f'{x},{820-y}' for x,y in xy)
-        rows.append(f'<polyline points="{points}" stroke="#397584" fill="none"/>')
+        rows.append(f'<polyline points="{points}" stroke="#397584" stroke-width="{w.get("width") or 1}" fill="none"/>')
+    if p.get('legend'):
+        for x,y,w,h in p['legend']['bars']:
+            rows.append(f'<rect x="{x}" y="{820-y}" width="{w}" height="{h}" fill="#17665D" stroke="#17665D"/>')
+        for x,y,text,size in p['legend']['texts']:
+            rows.append(f'<text x="{x}" y="{820-y+size}" font-size="{size}">{escape(text)}</text>')
+    else:
+        rows.append('<text x="680" y="100" fill="#B02E24">Width plan incomplete / build blocked</text>')
     for part in p['parts']:
         x,y=part['at'];rows.append(f'<text x="{x-20}" y="{820-y-12}" font-size="10">{escape(part["ref"]+" "+part["value"])}</text>')
         pts=list(part['pins'].values());rows.append(f'<line x1="{pts[0][0]}" y1="{820-pts[0][1]}" x2="{pts[1][0]}" y2="{820-pts[1][1]}" stroke="#b34532" stroke-width="4"/>')

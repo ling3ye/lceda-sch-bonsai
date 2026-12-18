@@ -1,0 +1,61 @@
+{
+  "confirmed": true,
+  "input": "Test fixture J1.1 is VCC input, J1.2 GND; voltage/current unknown; no performance claim",
+  "led_polarity": {
+    "anode": "1",
+    "cathode": "2"
+  },
+  "shared": {
+    "power": "VCC",
+    "ground": "GND"
+  },
+  "library": {
+    "connector": "HDR-M_2.54_1x2P",
+    "capacitor": "CC0603KRX7R9BB104",
+    "resistor": "0603WAF1001T5E",
+    "led": "HX_R_002(RED)"
+  },
+  "connector": "J1",
+  "capacitor": "C3",
+  "channels": [
+    {
+      "resistor": "R7",
+      "led": "D2",
+      "mid": "N17",
+      "value": "1kΩ"
+    }
+  ],
+  "nets": {
+    "VCC": [
+      "J1.1",
+      "C3.1",
+      "R7.1"
+    ],
+    "GND": [
+      "J1.2",
+      "C3.2",
+      "D2.2"
+    ],
+    "N17": [
+      "R7.2",
+      "D2.1"
+    ]
+  },
+  "widths": {
+    "VCC": {
+      "level": 2,
+      "source": "虚构 LED 低功率示例，仅供测试",
+      "version": "1"
+    },
+    "GND": {
+      "level": 2,
+      "source": "虚构 LED 低功率示例，仅供测试",
+      "version": "1"
+    },
+    "N17": {
+      "level": 1,
+      "source": "虚构 LED 低功率示例，仅供测试",
+      "version": "1"
+    }
+  }
+}

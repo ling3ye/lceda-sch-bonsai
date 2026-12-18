@@ -1,0 +1,9 @@
+{
+  "nets": {
+    "APX_I2C_SDA": ["U1.39", "R9.2", "J4.23", "J5.2"],
+    "APX_I2C_SCL": ["U1.40", "R10.2", "J4.25", "J5.3"]
+  },
+  "interfaces": [
+    {"scope": "private", "prefix": "APX", "signals": ["I2C_SDA", "I2C_SCL"]}
+  ]
+}

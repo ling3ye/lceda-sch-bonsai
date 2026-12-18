@@ -5,6 +5,9 @@ if (pages.length!==1 || pages[0]!==target.page ||
     throw Error('新绘需要空白单页');
 if (JSON.stringify(objects)!==JSON.stringify(baseline)) throw Error('基线过期');
 const p=action.plan, created=[];
+if (!p.migrationFixture && (p.legend?.bars?.length!==10 || p.legend?.texts?.length!==24 ||
+    p.wires.some(w=>!Number.isInteger(w.width)||w.width<1||w.width>10)))
+    throw Error('缺完整线宽等级或图例');
 // Validate every source library mapping before any mutation.
 for (const item of p.parts) {
     const d=await eda.lib_Device.get(item.device.uuid,item.device.libraryUuid);
@@ -35,6 +38,19 @@ for (const w of p.wires) {
 for (const [kind,name,x,y] of p.flags) {
     await guard();const flag=await eda.sch_PrimitiveComponent.createNetFlag(kind,name,x,y,0,false);
     if (!flag) throw Error('电源地标识失败');created.push(flag.getState_PrimitiveId());
+}
+if (!p.migrationFixture) {
+    const color='#17665D';
+    for (const [x,y,w,h] of p.legend.bars) {
+        await guard();
+        if (!await eda.sch_PrimitiveRectangle.create(x,y,w,h,0,0,color,color,1,0,'Solid'))
+            throw Error('线宽示意绘制失败');
+    }
+    for (const [x,y,text,size] of p.legend.texts) {
+        await guard();
+        if (!await eda.sch_PrimitiveText.create(x,y,text,0,color,'Arial',size,false,false,false,1))
+            throw Error('线宽图例文字失败');
+    }
 }
 await guard();
 if (!await eda.sch_Document.save()) throw Error('保存失败');
