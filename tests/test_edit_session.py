@@ -1,4 +1,6 @@
+import json
 import sys
+from copy import deepcopy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,6 +8,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import edit_session as edit
+import emit
+from translate import translated
 
 
 class SessionTests(unittest.TestCase):
@@ -27,10 +31,12 @@ class SessionTests(unittest.TestCase):
         self.invoke.return_value = self.target
         self.query.side_effect = self.cli
 
-    def cli(self, args):
+    def cli(self, args, timeout=20):
         if args == ["session", "list"]:
             return self.rows
         self.events.append(args)
+        if args[0] == "invoke":
+            return {"created": []}
         if args[0] == "open":
             row = dict(self.live, sessionId="new", headless=True, origin="cli")
             self.rows.append(row)
@@ -68,6 +74,87 @@ class SessionTests(unittest.TestCase):
                 edit.eda.layout("user", dict(target=self.target, action={"op": "move"}), binding=binding)
         self.assertFalse(self.events)
 
+    def test_layout_verifies_before_dispatch(self):
+        with edit.edit_session(self.path, self.target) as binding:
+            args = dict(target=self.target, action={"op": "move"})
+            self.invoke.reset_mock()
+
+            def verify_target(session, args):
+                self.assertFalse(self.events, "目标校验必须早于写入")
+                return self.target
+
+            self.invoke.side_effect = verify_target
+            self.assertEqual(edit.eda.layout("user", args, binding=binding), {"created": []})
+            self.invoke.assert_called_once_with("user", {})
+        command, = self.events
+        self.assertEqual(command[:3], ["invoke", "--session", "user"])
+        self.assertEqual(json.loads(command[command.index("--args") + 1]), args)
+        self.assertTrue(command[command.index("--code") + 1].endswith(
+            Path(emit.__file__).with_suffix(".js").read_text()))
+
+    def test_layout_rejects_different_session(self):
+        with edit.edit_session(self.path, self.target) as binding:
+            with self.assertRaisesRegex(ValueError, "会话"):
+                edit.eda.layout("other", dict(target=self.target, action={"op": "move"}), binding=binding)
+        self.assertFalse(self.events)
+
+    def run_apply(self, folder):
+        data = Path(__file__).resolve().parents[1] / "evals/layout"
+        raw = emit.read(data / "page.json")
+        raw["path"] = str(self.path)
+        raw["target"]["schematic"] = "sch"
+        self.invoke.return_value = raw["target"]
+        self.provision.return_value = dict(project=raw["target"]["project"], pages=raw["pages"])
+        action = emit.preview(raw, emit.read(data / "module.json"), "indicator", "move", delta=[20, 0])
+        after = deepcopy(raw)
+        for key in action["keys"]:
+            after["objects"][key] = translated(raw["objects"][key], action["delta"])
+        snapshot = folder.parent / "raw.json"
+        emit.dump(raw, snapshot)
+        argv = ["emit.py", "--raw", str(snapshot), "--plan", str(data / "module.json"),
+                "--design", str(data / "design.json"), "--group", "indicator", "--op", "move",
+                "--delta", "20", "0", "--apply", "--journal", str(folder)]
+        with (patch.object(sys, "argv", argv), patch("builtins.print"),
+              patch("emit.collect", side_effect=[raw, after]) as collect):
+            emit.main()
+        return action, collect
+
+    def test_apply_live_writes_once_and_audits(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "job"
+            action, collect = self.run_apply(folder)
+            command, = self.events
+            self.assertEqual(command[:3], ["invoke", "--session", "user"])
+            args = json.loads(command[command.index("--args") + 1])
+            self.assertEqual(args["action"], action)
+            intent = emit.read(folder / "intent.json")
+            self.assertEqual((intent["mode"], intent["session"]), ("live", "user"))
+            self.assertEqual(args["target"], intent["target"])
+            self.assertEqual([c.args for c in collect.call_args_list], [("user", args["target"])] * 2)
+            self.assertTrue(emit.read(folder / "result.json")["complete"])
+
+    def test_apply_headless_write_failure_closes_owned_session(self):
+        self.rows = []
+
+        def fail_write(args, timeout=20):
+            result = self.cli(args, timeout)
+            if args[0] == "invoke":
+                raise ValueError("写入失败")
+            return result
+
+        self.query.side_effect = fail_write
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "job"
+            with self.assertRaisesRegex(ValueError, "写入失败"):
+                self.run_apply(folder)
+            opened, write, closed = self.events
+            self.assertEqual(opened, ["open", "--path", str(self.path), "--headless", "true"])
+            self.assertEqual(write[:3], ["invoke", "--session", "new"])
+            self.assertEqual(closed, ["session", "close", "--session", "new", "--destroy"])
+            self.assertEqual(emit.read(folder / "intent.json")["mode"], "headless")
+            self.assertFalse(emit.read(folder / "incomplete.json")["complete"])
+            self.assertFalse((folder / "result.json").exists())
+
     def test_never_close_replaced_session(self):
         self.rows = []
         with self.assertRaises(ValueError):
@@ -82,3 +169,7 @@ class SessionTests(unittest.TestCase):
         with edit.edit_session(self.path, self.target):
             sleep.assert_called_once_with(0.5)
         self.assertEqual(self.events[-1][1], "close")
+
+
+if __name__ == "__main__":
+    unittest.main()

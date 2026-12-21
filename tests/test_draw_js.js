@@ -25,3 +25,46 @@ test('wire failure stops; does not retry or delete partial scene',async()=>{cons
 test('no default widths on new drawings',async()=>{const f=fixture();f.args.action.plan.wires[0].width=null;await assert.rejects(f.run(),/线宽/);assert.deepEqual(f.log,['ready']);});
 test('legend is mandatory',async()=>{const f=fixture();delete f.args.action.plan.legend;await assert.rejects(f.run(),/图例/);});
 test('legend uses only graphics',async()=>{const f=fixture();let bars=0,texts=0;f.eda.sch_PrimitiveRectangle.create=()=>++bars;f.eda.sch_PrimitiveText.create=()=>++texts;await f.run();assert.equal(bars,10);assert.equal(texts,24);});
+
+test('generated wire levels and legend reach the graphics APIs unchanged', async () => {
+    const {execFileSync} = require('node:child_process');
+    const {resolve} = require('node:path');
+    const generated = JSON.parse(execFileSync('python3', ['-c', `
+import json
+from draw import plan
+from groups import read
+from pathlib import Path
+data = Path('../evals/drawing')
+print(json.dumps(plan(read(data/'single-widths.json'), read(data/'library.json'))))
+`], {cwd: resolve(__dirname, '../scripts'), encoding: 'utf8'}));
+    const f = fixture();
+    const {legend, wires} = generated;
+    const expected = structuredClone({legend, wires});
+    Object.assign(f.args.action.plan, {legend, wires});
+    const bars = [], texts = [], lines = [];
+    f.eda.sch_PrimitiveRectangle.create = (...args) => bars.push(args);
+    f.eda.sch_PrimitiveText.create = (...args) => texts.push(args);
+    f.eda.sch_PrimitiveWire.create = (...args) => {
+        const id = lines.push(args);
+        return {getState_PrimitiveId: () => 'w' + id};
+    };
+    await f.run();
+    const color = '#17665D';
+    assert.deepEqual(lines, expected.wires.map(w => [w.line, w.net, undefined, w.width, 0]));
+    assert.deepEqual(bars, expected.legend.bars.map(([x,y,w,h]) =>
+        [x,y,w,h,0,0,color,color,1,0,'Solid']));
+    assert.deepEqual(texts, expected.legend.texts.map(([x,y,text,size]) =>
+        [x,y,text,0,color,'Arial',size,false,false,false,1]));
+});
+
+for (const [kind, error] of [['Rectangle', /示意绘制失败/], ['Text', /图例文字失败/]]) {
+    test('failed legend ' + kind + ' stops before save without retry', async () => {
+        const f = fixture();
+        let bars = 0, texts = 0;
+        f.eda.sch_PrimitiveRectangle.create = async () => ++bars !== 3 || kind !== 'Rectangle';
+        f.eda.sch_PrimitiveText.create = async () => ++texts !== 3 || kind !== 'Text';
+        await assert.rejects(f.run(), error);
+        assert.deepEqual([bars, texts], kind === 'Rectangle' ? [3, 0] : [10, 3]);
+        assert.deepEqual(f.log, ['ready', 'part', 'wire']);
+    });
+}

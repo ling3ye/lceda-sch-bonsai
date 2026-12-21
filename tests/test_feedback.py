@@ -50,3 +50,7 @@ class Feedback(unittest.TestCase):
         self.drawing['t'][1]['content']='AXP_FB1 → FB1 (U1.21) 反馈采样'
         self.drawing['w'][0]['net']='AXP_FB1'
         self.assertEqual(self.issues(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

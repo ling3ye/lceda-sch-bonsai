@@ -66,3 +66,7 @@ class NetNames(unittest.TestCase):
                 'interfaces': [dict(scope='private', prefix='SPI', signals=['MOSI'])]}
         with self.assertRaises(ValueError):
             check(plan, plan)
+
+
+if __name__ == "__main__":
+    unittest.main()

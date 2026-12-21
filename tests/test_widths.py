@@ -35,6 +35,55 @@ class Widths(unittest.TestCase):
             build(self.spec,self.library,'ignored',Path('unused'))
         write.assert_not_called()
 
+    def test_missing_legend_api_blocks_before_open(self):
+        for missing in ('Text', 'Rectangle'):
+            with self.subTest(missing=missing), patch('build.eda') as client:
+                client.has_api.side_effect = lambda kind, op: kind != 'SCH_Primitive' + missing
+                with self.assertRaisesRegex(ValueError, '缺图例'):
+                    build(self.spec, self.library, 'SchBeauty-Stage4-Offline', Path('unused'))
+                client.query.assert_not_called()
+
+    @patch('build.eda')
+    @patch('build.collect')
+    def test_build_sends_plan_and_rejects_shifted_legend(self, collect, client):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            name = 'SchBeauty-Stage4-Offline'
+            path = root / name / (name + '.eprj3')
+            folder = root / 'job'
+            target = dict(project='demo', schematic='sch', page='p')
+            row = dict(sessionId='draw', path=str(path), headless=True, origin='cli', status='alive')
+            client.query.side_effect = [dict(sessionId='init', headless=True), {}, row, {}]
+
+            def provision(session, args):
+                if args['op'] == 'roots':
+                    return [str(root)]
+                if args['op'] == 'create':
+                    path.parent.mkdir()
+                    path.touch()
+                    return dict(roots=[str(root)], project='demo')
+                if args['op'] == 'probe':
+                    return dict(project='demo', pages=['p'])
+                self.assertEqual(args['op'], 'setup')
+                return target
+
+            client.provision.side_effect = provision
+            client.draw.return_value = dict(created=[])
+            before = dict(path=str(path), target=target, objects={})
+            self.objects[0]['X'] += 1
+            after = dict(before, objects={str(i): obj for i, obj in enumerate(self.objects)})
+            collect.side_effect = [before, after]
+            # isolated() uses emit.eda, separate from the patched build.eda reference.
+            with patch('emit.eda.query', return_value=[row]), self.assertRaisesRegex(ValueError, '移位'):
+                build(self.spec, self.library, name, folder)
+            client.draw.assert_called_once()
+            session, payload = client.draw.call_args.args
+            self.assertEqual((session, payload['target']), ('draw', target))
+            self.assertEqual(payload['action']['plan'], self.p)
+            self.assertFalse(read(folder / 'incomplete.json')['complete'])
+            self.assertFalse((folder / 'result.json').exists())
+            self.assertEqual(client.query.call_args.args[0], ['session','close','--session','draw','--destroy'])
+
     def test_full_legend_and_report(self):
         self.assertIn('10 级',widths.audit(self.w,self.after))
         self.assertIn('线宽图例',svg(self.p))
@@ -88,3 +137,7 @@ class Widths(unittest.TestCase):
             rows=widths.rendered(c,f)['segments']
             self.assertEqual([r['level'] for r in rows],[8,1])
             self.assertEqual(rows[1]['line'],[10,0,10,20])
+
+
+if __name__ == "__main__":
+    unittest.main()
