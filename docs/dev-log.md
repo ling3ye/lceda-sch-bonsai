@@ -261,3 +261,36 @@ Move14A 暴露末条记录缺分隔符和原采集器未读取 netport 脚的问
 - 本次未附真实客户端验收包：没有实时编辑、线宽图例写入或反馈标注的真实回读记录。本机 `AXP2101-Linear-Test-V1` 的 `Schematic1_5` 在 12-18 08:43 有改动，但仓库内无对应日志，未据此宣称实测。
 - `widths.rendered` 依赖 4.1.128 导出 SVG 的 `c_partid`、`data-group-id`、`id` 结构；`check_feedback` 的坐标与通道清单来自示例图，换工程须按实际库脚号和位置重建。
 - 实时编辑直接改用户已打开的工程，没有通用回滚；失败保留现场，不重放、不关闭或重开用户窗口。
+
+## 2026-12-18 标记版本 v1.0
+
+给技能加版本号，标记当前 14 轮成果为首个正式版本。只改文档标识，不动脚本、规则和测试。
+
+| 文件 | 改动点 |
+|---|---|
+| `SKILL.md` | frontmatter 新增 `version: "1.0"`（在 `name` 之后）；正文一级标题改为 `# sch-beauty v1.0` |
+| `README.md` | 一级标题改为 `# sch-beauty v1.0`；「现状」段首加「当前版本 **v1.0**（2026-12-18）」 |
+
+说明：版本号只写 `1.0`，未补第三位语义化版本；后续如需按 `major.minor.patch` 演进，可直接改成 `1.0.1` 这类格式，frontmatter 字段名不变。仓库内未新增 `plugin.json`，技能未安装到 `~/.workbuddy/skills/`，故没有其他清单需要同步。
+
+展示写法统一为小写 `v` 前缀（`v1.0`），frontmatter 的 `version` 字段值保持纯数字 `"1.0"`，不加 `v`。
+
+## 2026-12-21 提交自动递增版本号
+
+按「两个 commit 分开提交」执行，并要求每次 `git commit` 自动递增版本号。为此新增 pre-commit 钩子，只递增 patch 位，不动 minor/major。
+
+| 文件 | 改动点 |
+|---|---|
+| `scripts/bump_version.py` | 新增。读 `SKILL.md` frontmatter 的 `version`，patch 位加一（不足三位补 0，`1.0` → `1.0.1`），同步改 `SKILL.md` 与 `README.md` 的 `# sch-beauty vX.Y.Z` 标题和 README「当前版本 **vX.Y.Z**（日期）」，然后 `git add` 这两个文件进本次提交。支持 `--dry-run` |
+| `scripts/hooks/pre-commit` | 新增。薄壳，只 `exec python3 scripts/bump_version.py`。仓库内跟踪，`.git/hooks/pre-commit` 用软链接指过来 |
+| `README.md` | 「安装」节补钩子安装命令与跳过方式 |
+
+跳过条件（任一命中即不动版本号）：
+
+- 环境变量 `SKIP_VERSION_BUMP=1`；
+- 工作区 `version` 与 HEAD 不一致 —— 视为手动改版，保留手动值（发 v1.1、v2.0 时不会被自动递增覆盖）；
+- 合并提交、变基中、仓库尚无 HEAD、找不到 `SKILL.md` 或 frontmatter 无 `version` 字段。
+
+已验证：当前 HEAD 无 `version` 字段时 dry-run 正确跳过；`python3 -m unittest discover -s tests` 185 项通过。
+
+注意：钩子文件在仓库内跟踪，但 `.git/hooks/` 下的软链接是本机状态，换机器或重新 clone 后需重跑一次安装命令。

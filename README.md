@@ -1,4 +1,4 @@
-# sch-beauty
+# sch-beauty v1.0
 
 支持[指定页只读采集、快照比较与器件孤岛检查](references/snapshots.md)，也支持离线讲解电路、按功能分组和在当前工程纠正归属。可直接[复制试用](evals/reading.md)。
 
@@ -8,7 +8,7 @@ CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供�
 
 ## 现状
 
-2026-12-16 立项。第 01～14 轮均有受限实现。第 14 轮的真实迁移仅限新建的固定指示模块测试工程。
+当前版本 **v1.0**（2026-12-18）。2026-12-16 立项。第 01～14 轮均有受限实现。第 14 轮的真实迁移仅限新建的固定指示模块测试工程。
 
 | 部分 | 状态 |
 |---|---|
@@ -42,6 +42,14 @@ docs/               开发记录
 ```bash
 git clone <仓库地址> ~/.workbuddy/skills/sch-beauty
 ```
+
+每次 `git commit` 自动递增版本号（patch 位）。克隆或换机器后在仓库根目录装一次钩子：
+
+```bash
+ln -sf ../../scripts/hooks/pre-commit .git/hooks/pre-commit
+```
+
+跳过自动递增用 `SKIP_VERSION_BUMP=1 git commit …`；本次提交手动改过 `version` 字段时保留手动值。
 
 客户端路径不同时，设置环境变量：
 

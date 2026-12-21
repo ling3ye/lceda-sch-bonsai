@@ -1,0 +1,16 @@
+#!/bin/sh
+# 每次提交自动递增 SKILL.md 的 patch 版本号（1.0 → 1.0.1 → 1.0.2 …）。
+#
+# 安装（在本仓库根目录执行一次）：
+#   ln -sf ../../scripts/hooks/pre-commit .git/hooks/pre-commit
+#
+# 跳过自动递增：
+#   SKIP_VERSION_BUMP=1 git commit ...
+#   或本次提交已手动改过 version 字段（保留手动值）。
+#
+# 逻辑全部在 scripts/bump_version.py，钩子只负责调用。
+
+set -e
+
+root=$(git rev-parse --show-toplevel)
+exec python3 "$root/scripts/bump_version.py"
