@@ -23,6 +23,12 @@ def fixture():
     files = ROOT/'evals/drawing'
     p = plan(read(files/'single.json'),read(files/'library.json'))
     p['parts'] = [r for r in p['parts'] if r['ref'] != 'C3']
+    # Preserve the historical migration fixture's anchors independently of sheet styling.
+    for part in p['parts']:
+        dy = (740 if part['role']=='connector' else 700 if part['role']=='resistor' else 710) - part['at'][1]
+        part['at'][1] += dy
+        for xy in part['pins'].values():
+            xy[1] += dy
     del p['design']['parts']['C3']
     p['design']['nets'] = {n:dict(pins=ps,role='ground' if n=='GND' else 'signal')
                            for n,ps in NETS.items()}

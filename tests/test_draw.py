@@ -14,9 +14,9 @@ class Draw(unittest.TestCase):
     def runplan(self):return plan(self.s,self.m)
     def test_real_geometry(self):
         p=self.runplan();self.assertEqual(p,self.runplan())
-        self.assertEqual(p['parts'][3]['pins'],{'2':[570,700],'1':[530,700]})
+        self.assertEqual(p['parts'][3]['pins'],{'2':[570,650],'1':[530,650]})
         self.assertEqual(len(p['design']['parts']),4)
-        self.assertIn({'net':'N17','line':[470,700,530,700],'width':None},p['wires'])
+        self.assertIn({'net':'N17','line':[470,650,530,650],'width':None},p['wires'])
     def test_missing_polarity(self):
         del self.s['led_polarity']
         with self.assertRaisesRegex(ValueError,'极性'):self.runplan()

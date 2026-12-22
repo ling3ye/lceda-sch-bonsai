@@ -7,7 +7,7 @@ from pathlib import Path
 
 import eda
 from capture import select
-from groups import read, require, named
+from groups import named, read, require
 from islands import point
 
 FIELDS = {
@@ -48,6 +48,10 @@ def parent(row):
 
 def visible(row):
     return row["kind"] != "Attribute" or row["KeyVisible"] or row["ValueVisible"]
+
+
+def envelope(boxes):
+    return [fn(v[i] for v in boxes) for i, fn in enumerate((min, min, max, max))]
 
 
 def measure(raw, plan):
@@ -94,17 +98,35 @@ def measure(raw, plan):
             }
             require("Designator" in attrs and attrs & {"Name", "Value"}, f"{ref} 缺可见位号或数值")
         boxes = {k: bounds(objects[k]) for k in keys + children if visible(objects[k])}
-        b = [fn(v[i] for v in boxes.values()) for i, fn in enumerate((min, min, max, max))]
+        occupied = envelope(boxes.values())
+        # Only a single enclosing, unfilled rectangle can represent the existing frame.
+        frames = [
+            k
+            for k in g["include"]
+            if objects[k]["kind"] == "Rectangle"
+            and boxes[k] == occupied
+            and objects[k].get("FillColor") in (None, "", "none")
+        ]
+        require(len(frames) <= 1, f"{gid} 外框归属不唯一")
+        if frames:
+            del boxes[frames[0]]
+            for k in g["include"]:
+                r = objects[k]
+                if r["kind"] == "Text" and r.get("Content") == g.get("title"):
+                    del boxes[k]
+        b = envelope(boxes.values())
         edges = {
             side: [k for k, v in boxes.items() if v[i] == b[i]]
             for i, side in enumerate(("left", "bottom", "right", "top"))
         }
         l, y, r, t = b
-        frame = [l - pad, y - pad, r + pad, t + pad + title]
+        frame = occupied if frames else [l - pad, y - pad, r + pad, t + pad + title]
         if any(k in plan.get("locks", []) or objects[k].get("locked") for k in keys + children):
             g["locked"] = True
         g["measured"] = dict(
             content=b,
+            occupied=occupied,
+            existingFrame=frames[0] if frames else None,
             frame=frame,
             edges=edges,
             objects=keys + children,

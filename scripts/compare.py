@@ -44,6 +44,8 @@ def inspect(data, missing):
             require(named(num), f"{ref} 脚号未知")
             key = endpoint(ref, unit, num)
             require(key not in states, f"重复端点 {key}")
+            if pin.get("state") == "connected" and not named(pin.get("name")):
+                missing.append(f"{key} 缺引脚名")
             state, net = pin.get("state"), pin.get("net")
             states[key] = state
             if state == "connected" and net in nets and named(net) and pin.get("nc") is not True:
@@ -95,6 +97,10 @@ def compare(left, right):
         for key in sorted(a.keys() ^ b.keys()):
             changes.append(f"器件/单元 {key} " + ("删除" if key in a else "新增"))
         for key in sorted(a.keys() & b.keys()):
+            for num in sorted(a[key]["pins"].keys() & b[key]["pins"].keys()):
+                x, y = (part["pins"][num].get("name") for part in (a[key], b[key]))
+                if x != y:
+                    changes.append(f"{endpoint(*key, num)} 引脚名 {x} → {y}")
             for field in ("device", "value", "footprint"):
                 x, y = a[key].get(field), b[key].get(field)
                 if x != y:

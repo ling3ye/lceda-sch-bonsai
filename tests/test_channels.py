@@ -48,8 +48,8 @@ class Channels(unittest.TestCase):
         self.assertNotEqual(line_union(a),line_union(b))
     def test_compact_rails(self):
         p=plan(read(ROOT/'evals/drawing/single.json'),self.m)
-        self.assertEqual(p['flags'][-1][-1],660)
-        self.assertEqual(p['parts'][0]['pins']['1'],[220,745])
-        self.assertEqual(p['parts'][0]['pins']['2'],[220,735])
+        self.assertEqual(p['flags'][-1][-1],610)
+        self.assertEqual(p['parts'][0]['pins']['1'],[220,685])
+        self.assertEqual(p['parts'][0]['pins']['2'],[220,675])
 
 if __name__=='__main__':unittest.main()

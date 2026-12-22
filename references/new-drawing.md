@@ -1,20 +1,26 @@
-# 明确设计的新绘（第 12～13 轮）
+# 明确设计的新绘
+
+电源管理芯片与多路反馈走[拓扑识别与组合模板](topology.md)。本节说明指示支路的专用输入。
+
+## 指示模板（第 12～13 轮）
 
 仅支持一个明确输入、两脚接口、100nF 电容与 1～8 路电阻串联 LED 的单页模板。主机判断功能、设计连接和库选择，程序只计算与核对。用户题目「先告诉我还缺什么」先核对输入，不立即建工程。最小必要信息为完整逐脚连接表、来源库器件 ID/符号与真实引脚几何、LED 阳极/阴极脚号、输入端定义和明确参数；缺极性不得按常见习惯猜。
 
 设计格式见 `evals/drawing/single.json`、`eight.json`，来源库几何见 `library.json`。这是虚构验收设计，不能当作用户的设计或工程库 UUID 来源。工程库 UUID 与来源库 UUID 不可互换。实测 mapping 只适用于当前客户端，写前重新读取全部库几何；失配即停。
 
 ```sh
-python3 scripts/draw.py evals/drawing/single-widths.json evals/drawing/library.json --out out/my-preview
-python3 scripts/draw.py evals/drawing/eight.json evals/drawing/library.json --out out/eight-preview
+python3 scripts/schematic.py preview evals/drawing/single-widths.json evals/drawing/library.json --out out/my-preview
+python3 scripts/schematic.py preview evals/drawing/eight-widths.json evals/drawing/library.json --out out/eight-preview
 ```
 
-`plan.json` 含按通道的位号、参数、中点和逐脚网络映射；`preview.svg` 只是拓扑预览，红色线段代表器件，不是真实符号或文字边界。私网名互不相同，与共享轨和目标工程网络不冲突；目标清单可用 `--occupied` 传 `{ "refs": [], "nets": [] }`。实际写入只接受新空白单页工程，因此不会追加到已有目标。第六路等参数例外必须给匹配标称值的独立库映射，拓扑例外拒绝，不补齐。
+`plan.json` 含按通道的位号、参数、中点和逐脚网络映射；`preview.svg` 只是拓扑预览，器件以示意符号绘制，真实文字与符号边界由回读确认。私网名互不相同，与共享轨和目标工程网络不冲突；目标清单可用 `--occupied` 传 `{ "refs": [], "nets": [] }`。实际写入只接受新空白单页工程，因此不会追加到已有目标。第六路等参数例外必须给匹配标称值的独立库映射，拓扑例外拒绝，不补齐。
+
+独立确认的设计连接表 `nets` 是固定模板默认的归属依据，另有完整归属表时放在 SPEC 的 `owners` 中。接口声明随归属表提供。计划 schema 3 按 `design.nets[网名].pins` 记录端点。程序在写前和回读时自动做全覆盖归属检查。模板按最高符号确定阵列间距，绘制标题、通道号及功能列名，保留支路标签，仅隐藏带电源地标识的公共轨重复名称。文字和符号重叠、出框、重复轨名、缺位号或参数均阻止通过。不能对旧图直接应用此显示策略。
 
 授权新建后使用真实设计及已核实的库映射执行，以下参数为占位示例，每次换唯一名称和记录目录。
 
 ```sh
-python3 scripts/build.py DESIGN.json LIBRARY.json \
+python3 scripts/schematic.py build DESIGN.json LIBRARY.json \
   --name SchBeauty-Stage4-MyTest --journal out/my-test
 ```
 
@@ -24,4 +30,7 @@ python3 scripts/build.py DESIGN.json LIBRARY.json \
 
 保存后等待文档一致与 Source 落盘，回读后用明确设计、工程库引脚、真实锚点、JLCEDA v2 与 PADS 逐脚比对。记录 `before/after/receipt/registration/result`，失败记录 `incomplete.json` 并关闭本次会话；失败工程隔离，禁止连续重试。记录目录已存在即拒绝，不提供重复新绘恢复。原件和任何已有工程不写。
 
-目前真实验证仅当前版本的固定单页两脚器件。隐藏脚、多单元、任意拓扑、自动绕障、通用碰撞/文字美化均未验证。不能用 verify_led.py 或 verify_layout.py 验收任意工程。
+本节实测限单页两脚器件。隐藏脚、多单元、任意拓扑、自动绕障、通用碰撞/文字美化均未验证。不能用 verify_led.py 或 verify_layout.py 验收任意工程。
+
+
+离线复核用 `python3 scripts/schematic.py verify DESIGN.json LIBRARY.json --after JOB/after.json`，输入必须与生成时一致。[真实样例及离线回归](../evals/release.md)。

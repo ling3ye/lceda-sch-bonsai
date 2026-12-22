@@ -4,7 +4,9 @@
 
 ## 执行与验收
 
-**固定单页模板**见 [single-widths.json](../evals/drawing/single-widths.json)。build.py 要求 widths 覆盖所有网络，包括地。该模板每网仅一种用途，自动生成十级图例及分段表。缺参数的 draw.py 输出只供预览。严禁用模板整网定级覆盖复杂同网分支。
+**电源组合模板**见[逐脚表](topology.md)。按功能段赋级，采样必须比输出主干细。通过画布组 ID 关联单页 SVG 的实际线段与网络，按网名、线宽和坐标区间核对，允许编辑器拆分共线段。保存后与关闭重开后各检查一次。
+
+**固定单页模板**见 [single-widths.json](../evals/drawing/single-widths.json)。build.py 要求 widths 覆盖所有网络，包括地。指示模板图例采用 style=indicator，含框宽 440、高 210，origin 为标题文字锚点，实际占用见 legend.box。该模板每网仅一种用途，自动生成十级图例及分段表。缺参数的 draw.py 输出只供预览。严禁用模板整网定级覆盖复杂同网分支。
 
 **其他新绘和授权调宽**按实际端点与来源独立建立计划。每页分别运行以下命令。预检成功不代表已通过验收。
 

@@ -1,0 +1,181 @@
+{
+  "confirmed": true,
+  "input": "Test fixture J1.1 is VCC input, J1.2 GND; voltage/current unknown; no performance claim",
+  "led_polarity": {
+    "anode": "1",
+    "cathode": "2"
+  },
+  "shared": {
+    "power": "VCC",
+    "ground": "GND"
+  },
+  "library": {
+    "connector": "HDR-M_2.54_1x2P",
+    "capacitor": "CC0603KRX7R9BB104",
+    "resistor": "0603WAF1001T5E",
+    "led": "HX_R_002(RED)"
+  },
+  "connector": "J1",
+  "capacitor": "C3",
+  "channels": [
+    {
+      "resistor": "R7",
+      "led": "D2",
+      "mid": "N17",
+      "value": "1kΩ"
+    },
+    {
+      "resistor": "R8",
+      "led": "D3",
+      "mid": "N18",
+      "value": "1kΩ"
+    },
+    {
+      "resistor": "R9",
+      "led": "D4",
+      "mid": "N19",
+      "value": "1kΩ"
+    },
+    {
+      "resistor": "R10",
+      "led": "D5",
+      "mid": "N20",
+      "value": "1kΩ"
+    },
+    {
+      "resistor": "R11",
+      "led": "D6",
+      "mid": "N21",
+      "value": "1kΩ"
+    },
+    {
+      "resistor": "R12",
+      "led": "D7",
+      "mid": "N22",
+      "value": "2kΩ",
+      "resistor_library": "0603WAF2001T5E"
+    },
+    {
+      "resistor": "R13",
+      "led": "D8",
+      "mid": "N23",
+      "value": "1kΩ"
+    },
+    {
+      "resistor": "R14",
+      "led": "D9",
+      "mid": "N24",
+      "value": "1kΩ"
+    }
+  ],
+  "nets": {
+    "VCC": [
+      "J1.1",
+      "C3.1",
+      "R7.1",
+      "R8.1",
+      "R9.1",
+      "R10.1",
+      "R11.1",
+      "R12.1",
+      "R13.1",
+      "R14.1"
+    ],
+    "GND": [
+      "J1.2",
+      "C3.2",
+      "D2.2",
+      "D3.2",
+      "D4.2",
+      "D5.2",
+      "D6.2",
+      "D7.2",
+      "D8.2",
+      "D9.2"
+    ],
+    "N17": [
+      "R7.2",
+      "D2.1"
+    ],
+    "N18": [
+      "R8.2",
+      "D3.1"
+    ],
+    "N19": [
+      "R9.2",
+      "D4.1"
+    ],
+    "N20": [
+      "R10.2",
+      "D5.1"
+    ],
+    "N21": [
+      "R11.2",
+      "D6.1"
+    ],
+    "N22": [
+      "R12.2",
+      "D7.1"
+    ],
+    "N23": [
+      "R13.2",
+      "D8.1"
+    ],
+    "N24": [
+      "R14.2",
+      "D9.1"
+    ]
+  },
+  "widths": {
+    "VCC": {
+      "level": 2,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "GND": {
+      "level": 2,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N17": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N18": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N19": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N20": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N21": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N22": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N23": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    },
+    "N24": {
+      "level": 1,
+      "source": "虚构 LED 排版样例，供电轨 2 级，指示支路 1 级，仅供测试",
+      "version": "1"
+    }
+  }
+}

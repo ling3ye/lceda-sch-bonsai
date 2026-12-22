@@ -12,6 +12,10 @@ def endpoints(data):
         require(named(pin) and named(net) and pin not in pins, f"空名或重复端点 {pin}")
         pins[pin] = net
 
+    if "design" in data:
+        data = data["design"]
+    if "netlist" in data:
+        data = data["netlist"]
     if "components" in data:
         for part in data["components"].values():
             ref = part["props"]["Designator"]
@@ -20,6 +24,8 @@ def endpoints(data):
                     add(f"{ref}.{number}", pin["net"])
     else:
         for net, members in data["nets"].items():
+            if isinstance(members, dict):
+                members = members.get("pins")
             require(isinstance(members, list) and members, f"空网络或端点格式错误 {net}")
             for pin in members:
                 add(pin, net)
@@ -62,14 +68,14 @@ def interface_issues(expected):
     return issues
 
 
-def check(expected, data):
+def check(expected, data, *, complete=False):
     wanted, actual = endpoints(expected), endpoints(data)
     issues = interface_issues(expected)
     for pin, name in wanted.items():
         if actual.get(pin) != name:
             issues.append(f"{pin} 应为 {name}，实际为 {actual.get(pin, '未连接或缺失')}")
     for pin, name in actual.items():
-        if name in expected["nets"] and pin not in wanted:
+        if (complete or name in expected["nets"]) and pin not in wanted:
             issues.append(f"{name} 多出端点 {pin}")
     return issues
 
@@ -78,9 +84,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("expected", type=Path, help="按来源独立编制的完整网络端点表")
     parser.add_argument("actual", type=Path, help="设计 nets 或 JLCEDA v2 JSON")
+    parser.add_argument("--complete", action="store_true", help="新绘中额外的网络和端点也报错")
     args = parser.parse_args()
     expected = read(args.expected)
-    issues = check(expected, read(args.actual))
+    issues = check(expected, read(args.actual), complete=args.complete)
     print(f"核对归属表内 {len(expected['nets'])} 条网络，差异 {len(issues)} 项")
     for issue in issues:
         print(issue)

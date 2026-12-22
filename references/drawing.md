@@ -62,7 +62,7 @@ python3 scripts/check_net_names.py owners.json planned.json
 python3 scripts/check_net_names.py owners.json JLCEDA.json
 ```
 
-任一步返回非零，检查命名来源及所有同网标签、端口、电源符号，再复核。脚本只核对归属表内的网络，归属是否正确及范围是否完整由宿主复核。DRC 和逐脚连通检查仍须单独执行。
+任一步返回非零，检查命名来源及所有同网标签、端口、电源符号，再复核。脚本默认只核对归属表内的网络。新绘检查加 `--complete` 拒绝多出的网络端点，可直接读取模板 plan.json、回读 RAW 或导出网表。固定指示模板已自动执行全量核对，归属是否正确及范围是否完整由宿主复核。DRC 和逐脚连通检查仍须单独执行。
 
 ## 线宽分级与 PCB 布线对应
 

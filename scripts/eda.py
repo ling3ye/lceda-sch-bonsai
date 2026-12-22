@@ -206,8 +206,34 @@ def draw(session, args):
     """Bundled empty-page builder; caller must verify isolated registration."""
     code = Path(__file__).with_name("layout.js").read_text() + Path(__file__).with_name("draw.js").read_text()
     require_hidden(session)
+    # Apply the same checks to direct adapter calls and the command-line builder.
+    from acceptance import ready
+    planned = args["action"]["plan"]
+    if planned.get("migrationFixture"):
+        from migrate import fixture
+        if planned != fixture():
+            raise ValueError("迁移夹具不符")
+    else:
+        ready(planned)
     return query(["invoke", "--session", session, "--code", code,
                   "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
+
+
+def rendered(session, raw):
+    """只读单页 SVG，与画布网络组关联，保留同网不同功能段的线宽。"""
+    from io import StringIO
+    from widths import rendered as segments
+
+    require_hidden(session)
+    if invoke(session, {}) != raw["target"]:
+        raise ValueError("导出前页面变化")
+    code = "return await (await eda.sch_ManufactureData.getSvgFile('audit')).text();"
+    svg = query(["invoke","--session",session,"--code",code,"--timeout","60000"],70)
+    if invoke(session, {}) != raw["target"]:
+        raise ValueError("导出后页面变化")
+    canvas = dict(w=[dict(primitiveId=w["PrimitiveId"],net=w["Net"],line=w["Line"])
+                     for w in raw["objects"].values() if w["kind"]=="Wire"],r=[],t=[])
+    return segments(canvas, StringIO(svg))["segments"]
 
 
 def provision(session, args):

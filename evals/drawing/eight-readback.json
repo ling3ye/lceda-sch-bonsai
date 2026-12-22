@@ -1,0 +1,599 @@
+{
+  "target": {
+    "project": "release-fixture",
+    "page": "P1"
+  },
+  "unit": "10mil",
+  "pages": [
+    "P1"
+  ],
+  "path": "offline",
+  "library": {
+    "J1": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ]
+    ],
+    "C3": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ]
+    ],
+    "R7": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "R8": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "R9": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "R10": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "R11": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "R13": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "R14": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "D2": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D3": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D4": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D5": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D6": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D7": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D8": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "D9": [
+      [
+        "2",
+        "C"
+      ],
+      [
+        "1",
+        "A"
+      ]
+    ],
+    "R12": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "pads": "!PADS-POWERPCB-V9.0-MILS-CP936! Created by EasyEDA Pro V4.1.128\r\n*REMARK* Schematic -- 2026-12-22 09:38:34\r\n*REMARK*  \r\n\r\n*PART*       ITEMS\r\nJ1      HDR-TH_2P-P2.54-V-M-1\r\nC3      C0603\r\nR7      R0603\r\nD2      LED0603-R-RD_RED\r\nR8      R0603\r\nD3      LED0603-R-RD_RED\r\nR9      R0603\r\nD4      LED0603-R-RD_RED\r\nR10     R0603\r\nD5      LED0603-R-RD_RED\r\nR11     R0603\r\nD6      LED0603-R-RD_RED\r\nR12     R0603\r\nD7      LED0603-R-RD_RED\r\nR13     R0603\r\nD8      LED0603-R-RD_RED\r\nR14     R0603\r\nD9      LED0603-R-RD_RED\r\n*NET*\r\n*SIGNAL* VCC\r\nJ1.1 C3.1 R7.1 R8.1 R9.1 \r\nR10.1 R11.1 R12.1 R13.1 R14.1 \r\n*SIGNAL* GND\r\nJ1.2 C3.2 D2.2 D3.2 D4.2 \r\nD5.2 D6.2 D7.2 D8.2 D9.2 \r\n*SIGNAL* N17\r\nR7.2 D2.1 \r\n*SIGNAL* N18\r\nR8.2 D3.1 \r\n*SIGNAL* N19\r\nR9.2 D4.1 \r\n*SIGNAL* N20\r\nR10.2 D5.1 \r\n*SIGNAL* N21\r\nR11.2 D6.1 \r\n*SIGNAL* N22\r\nR12.2 D7.1 \r\n*SIGNAL* N23\r\nR13.2 D8.1 \r\n*SIGNAL* N24\r\nR14.2 D9.1 \r\n\r\n*END*     OF ASCII OUTPUT FILE\r\n",
+  "netlist": {
+    "projectId": "release-fixture",
+    "version": "2.0.0",
+    "components": {
+      "J1": {
+        "props": {
+          "Designator": "J1"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "GND",
+            "name": "2"
+          }
+        }
+      },
+      "C3": {
+        "props": {
+          "Designator": "C3"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "GND",
+            "name": "2"
+          }
+        }
+      },
+      "R7": {
+        "props": {
+          "Designator": "R7"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N17",
+            "name": "2"
+          }
+        }
+      },
+      "D2": {
+        "props": {
+          "Designator": "D2"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N17",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R8": {
+        "props": {
+          "Designator": "R8"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N18",
+            "name": "2"
+          }
+        }
+      },
+      "D3": {
+        "props": {
+          "Designator": "D3"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N18",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R9": {
+        "props": {
+          "Designator": "R9"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N19",
+            "name": "2"
+          }
+        }
+      },
+      "D4": {
+        "props": {
+          "Designator": "D4"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N19",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R10": {
+        "props": {
+          "Designator": "R10"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N20",
+            "name": "2"
+          }
+        }
+      },
+      "D5": {
+        "props": {
+          "Designator": "D5"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N20",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R11": {
+        "props": {
+          "Designator": "R11"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N21",
+            "name": "2"
+          }
+        }
+      },
+      "D6": {
+        "props": {
+          "Designator": "D6"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N21",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R12": {
+        "props": {
+          "Designator": "R12"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N22",
+            "name": "2"
+          }
+        }
+      },
+      "D7": {
+        "props": {
+          "Designator": "D7"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N22",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R13": {
+        "props": {
+          "Designator": "R13"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N23",
+            "name": "2"
+          }
+        }
+      },
+      "D8": {
+        "props": {
+          "Designator": "D8"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N23",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      },
+      "R14": {
+        "props": {
+          "Designator": "R14"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "VCC",
+            "name": "1"
+          },
+          "2": {
+            "net": "N24",
+            "name": "2"
+          }
+        }
+      },
+      "D9": {
+        "props": {
+          "Designator": "D9"
+        },
+        "pinInfoMap": {
+          "1": {
+            "net": "N24",
+            "name": "A"
+          },
+          "2": {
+            "net": "GND",
+            "name": "C"
+          }
+        }
+      }
+    }
+  },
+  "objects": {
+    "p1": {"kind": "Component", "PrimitiveId": "p1", "ComponentType": "part", "Designator": "J1", "Component": {"name": "HDR-M_2.54_1x2P"}, "Footprint": {"name": "HDR-TH_2P-P2.54-V-M-1"}, "Name": "2P", "SubPartName": "210S-1*2P L=11.6MMGold-plated black.1", "OtherProperty": {}, "Net": "", "X": 200, "Y": 680, "Rotation": 0, "Mirror": true, "pins": [{"pinNumber": "1", "pinName": "1", "x": 220, "y": 685, "noConnected": false}, {"pinNumber": "2", "pinName": "2", "x": 220, "y": 675, "noConnected": false}], "box": [179.5, 664.5, 210.5, 695.5]},
+    "p2": {"kind": "Component", "PrimitiveId": "p2", "ComponentType": "part", "Designator": "C3", "Component": {"name": "CC0603KRX7R9BB104"}, "Footprint": {"name": "C0603"}, "Name": "={Value}", "SubPartName": "CC0603KRX7R9BB104.1", "OtherProperty": {"Value": "100nF"}, "Net": "", "X": 300, "Y": 680, "Rotation": 270, "Mirror": false, "pins": [{"pinNumber": "1", "pinName": "1", "x": 300, "y": 700, "noConnected": false}, {"pinNumber": "2", "pinName": "2", "x": 300, "y": 660, "noConnected": false}], "box": [291.5, 669.5, 308.5, 690.5]},
+    "p3": {"kind": "Component", "PrimitiveId": "p3", "ComponentType": "part", "Designator": "R7", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 650, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 650, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 650, "noConnected": false}], "box": [439.5, 645.5, 460.5, 654.5]},
+    "p4": {"kind": "Component", "PrimitiveId": "p4", "ComponentType": "part", "Designator": "R8", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 600, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 600, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 600, "noConnected": false}], "box": [439.5, 595.5, 460.5, 604.5]},
+    "p5": {"kind": "Component", "PrimitiveId": "p5", "ComponentType": "part", "Designator": "R9", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 550, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 550, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 550, "noConnected": false}], "box": [439.5, 545.5, 460.5, 554.5]},
+    "p6": {"kind": "Component", "PrimitiveId": "p6", "ComponentType": "part", "Designator": "R10", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 500, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 500, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 500, "noConnected": false}], "box": [439.5, 495.5, 460.5, 504.5]},
+    "p7": {"kind": "Component", "PrimitiveId": "p7", "ComponentType": "part", "Designator": "R11", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 450, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 450, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 450, "noConnected": false}], "box": [439.5, 445.5, 460.5, 454.5]},
+    "p8": {"kind": "Component", "PrimitiveId": "p8", "ComponentType": "part", "Designator": "R13", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 350, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 350, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 350, "noConnected": false}], "box": [439.5, 345.5, 460.5, 354.5]},
+    "p9": {"kind": "Component", "PrimitiveId": "p9", "ComponentType": "part", "Designator": "R14", "Component": {"name": "0603WAF1001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF1001T5E.1", "OtherProperty": {"Value": "1kΩ"}, "Net": "", "X": 450, "Y": 300, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 300, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 300, "noConnected": false}], "box": [439.5, 295.5, 460.5, 304.5]},
+    "p10": {"kind": "Component", "PrimitiveId": "p10", "ComponentType": "part", "Designator": "D2", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 660, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 650, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 650, "noConnected": false}], "box": [544.5, 643.5, 559.5, 669.5]},
+    "p11": {"kind": "Component", "PrimitiveId": "p11", "ComponentType": "part", "Designator": "D3", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 610, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 600, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 600, "noConnected": false}], "box": [544.5, 593.5, 559.5, 619.5]},
+    "p12": {"kind": "Component", "PrimitiveId": "p12", "ComponentType": "part", "Designator": "D4", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 560, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 550, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 550, "noConnected": false}], "box": [544.5, 543.5, 559.5, 569.5]},
+    "p13": {"kind": "Component", "PrimitiveId": "p13", "ComponentType": "part", "Designator": "D5", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 510, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 500, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 500, "noConnected": false}], "box": [544.5, 493.5, 559.5, 519.5]},
+    "p14": {"kind": "Component", "PrimitiveId": "p14", "ComponentType": "part", "Designator": "D6", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 460, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 450, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 450, "noConnected": false}], "box": [544.5, 443.5, 559.5, 469.5]},
+    "p15": {"kind": "Component", "PrimitiveId": "p15", "ComponentType": "part", "Designator": "D7", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 410, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 400, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 400, "noConnected": false}], "box": [544.5, 393.5, 559.5, 419.5]},
+    "p16": {"kind": "Component", "PrimitiveId": "p16", "ComponentType": "part", "Designator": "D8", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 360, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 350, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 350, "noConnected": false}], "box": [544.5, 343.5, 559.5, 369.5]},
+    "p17": {"kind": "Component", "PrimitiveId": "p17", "ComponentType": "part", "Designator": "D9", "Component": {"name": "HX_R_002(RED)"}, "Footprint": {"name": "LED0603-R-RD_RED"}, "Name": "LED", "SubPartName": "HX_R_002(RED).1", "OtherProperty": {}, "Net": "", "X": 550, "Y": 310, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "C", "x": 570, "y": 300, "noConnected": false}, {"pinNumber": "1", "pinName": "A", "x": 530, "y": 300, "noConnected": false}], "box": [544.5, 293.5, 559.5, 319.5]},
+    "p18": {"kind": "Component", "PrimitiveId": "p18", "ComponentType": "part", "Designator": "R12", "Component": {"name": "0603WAF2001T5E"}, "Footprint": {"name": "R0603"}, "Name": "={Value}", "SubPartName": "0603WAF2001T5E.1", "OtherProperty": {"Value": "2kΩ"}, "Net": "", "X": 450, "Y": 400, "Rotation": 0, "Mirror": false, "pins": [{"pinNumber": "2", "pinName": "2", "x": 470, "y": 400, "noConnected": false}, {"pinNumber": "1", "pinName": "1", "x": 430, "y": 400, "noConnected": false}], "box": [439.5, 395.5, 460.5, 404.5]},
+    "p19": {"kind": "Component", "PrimitiveId": "p19", "ComponentType": "netflag", "Designator": null, "Component": {"name": "Power-5V"}, "Footprint": null, "Name": "VCC", "SubPartName": "fixture", "OtherProperty": {}, "Net": "VCC", "X": 390, "Y": 720, "Rotation": 0, "Mirror": false, "box": [384.5, 724.5, 395.5, 730.5]},
+    "p20": {"kind": "Component", "PrimitiveId": "p20", "ComponentType": "netflag", "Designator": null, "Component": {"name": "Ground-GND"}, "Footprint": null, "Name": "GND", "SubPartName": "fixture", "OtherProperty": {}, "Net": "GND", "X": 610, "Y": 260, "Rotation": 0, "Mirror": false, "box": [599.5, 240.5, 620.5, 250.5]},
+    "p21": {"kind": "Wire", "PrimitiveId": "p21", "Net": "VCC", "Line": [390, 300, 390, 350, 430, 350, 390, 350, 390, 400, 390, 350, 430, 400, 390, 400, 390, 450, 390, 400, 430, 450, 390, 450, 390, 500, 390, 450, 430, 500, 390, 500, 390, 550, 390, 500, 430, 550, 390, 550, 390, 600, 390, 550, 430, 600, 390, 600, 390, 650, 390, 600, 430, 650, 390, 650, 390, 720, 390, 650, 390, 720, 300, 720, 300, 720, 220, 720, 220, 720, 220, 685, 300, 720, 300, 700, 430, 300, 390, 300], "LineWidth": 2, "LineType": 0, "box": [219, 299, 431, 721]},
+    "p22": {"kind": "Wire", "PrimitiveId": "p22", "Net": "GND", "Line": [610, 260, 610, 300, 610, 300, 570, 300, 610, 350, 610, 300, 610, 350, 570, 350, 610, 400, 610, 350, 610, 400, 570, 400, 610, 450, 610, 400, 610, 450, 570, 450, 610, 500, 610, 450, 610, 500, 570, 500, 610, 550, 610, 500, 610, 550, 570, 550, 610, 600, 610, 550, 610, 600, 570, 600, 610, 650, 610, 600, 610, 650, 570, 650, 610, 260, 300, 260, 300, 260, 300, 630, 300, 630, 250, 630, 250, 630, 250, 675, 250, 675, 220, 675, 300, 660, 300, 630], "LineWidth": 2, "LineType": 0, "box": [219, 259, 611, 676]},
+    "p23": {"kind": "Wire", "PrimitiveId": "p23", "Net": "N17", "Line": [530, 650, 470, 650], "LineWidth": 1, "LineType": 0, "box": [469.5, 649.5, 530.5, 650.5]},
+    "p24": {"kind": "Wire", "PrimitiveId": "p24", "Net": "N18", "Line": [530, 600, 470, 600], "LineWidth": 1, "LineType": 0, "box": [469.5, 599.5, 530.5, 600.5]},
+    "p25": {"kind": "Wire", "PrimitiveId": "p25", "Net": "N19", "Line": [530, 550, 470, 550], "LineWidth": 1, "LineType": 0, "box": [469.5, 549.5, 530.5, 550.5]},
+    "p26": {"kind": "Wire", "PrimitiveId": "p26", "Net": "N20", "Line": [530, 500, 470, 500], "LineWidth": 1, "LineType": 0, "box": [469.5, 499.5, 530.5, 500.5]},
+    "p27": {"kind": "Wire", "PrimitiveId": "p27", "Net": "N21", "Line": [530, 450, 470, 450], "LineWidth": 1, "LineType": 0, "box": [469.5, 449.5, 530.5, 450.5]},
+    "p28": {"kind": "Wire", "PrimitiveId": "p28", "Net": "N22", "Line": [530, 400, 470, 400], "LineWidth": 1, "LineType": 0, "box": [469.5, 399.5, 530.5, 400.5]},
+    "p29": {"kind": "Wire", "PrimitiveId": "p29", "Net": "N23", "Line": [530, 350, 470, 350], "LineWidth": 1, "LineType": 0, "box": [469.5, 349.5, 530.5, 350.5]},
+    "p30": {"kind": "Wire", "PrimitiveId": "p30", "Net": "N24", "Line": [530, 300, 470, 300], "LineWidth": 1, "LineType": 0, "box": [469.5, 299.5, 530.5, 300.5]},
+    "p31": {"kind": "Attribute", "PrimitiveId": "p31", "ParentPrimitiveId": "p1", "Key": "Pin Name", "Value": "1", "ValueVisible": true, "KeyVisible": false, "X": 206.3, "Y": 679.08502, "Rotation": 0, "FontSize": null, "AlignMode": 9, "Bold": false, "FillColor": null, "box": [202.40693359375, 679.08502, 206.3, 687.08502]},
+    "p32": {"kind": "Attribute", "PrimitiveId": "p32", "ParentPrimitiveId": "p1", "Key": "Pin Number", "Value": "1", "ValueVisible": true, "KeyVisible": false, "X": 210.5, "Y": 684.08502, "Rotation": 0, "FontSize": null, "AlignMode": 3, "Bold": false, "FillColor": null, "box": [210.5, 684.08502, 214.39306640625, 692.08502]},
+    "p33": {"kind": "Attribute", "PrimitiveId": "p33", "ParentPrimitiveId": "p1", "Key": "Pin Name", "Value": "2", "ValueVisible": true, "KeyVisible": false, "X": 206.3, "Y": 669.08502, "Rotation": 0, "FontSize": null, "AlignMode": 9, "Bold": false, "FillColor": null, "box": [202.40693359375, 669.08502, 206.3, 677.08502]},
+    "p34": {"kind": "Attribute", "PrimitiveId": "p34", "ParentPrimitiveId": "p1", "Key": "Pin Number", "Value": "2", "ValueVisible": true, "KeyVisible": false, "X": 210.5, "Y": 674.08502, "Rotation": 0, "FontSize": null, "AlignMode": 3, "Bold": false, "FillColor": null, "box": [210.5, 674.08502, 214.39306640625, 682.08502]},
+    "p35": {"kind": "Attribute", "PrimitiveId": "p35", "ParentPrimitiveId": "p1", "Key": "Designator", "Value": "J1", "ValueVisible": true, "KeyVisible": false, "X": 180, "Y": 698, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [180, 698, 187.39306640625, 706]},
+    "p36": {"kind": "Attribute", "PrimitiveId": "p36", "ParentPrimitiveId": "p1", "Key": "Name", "Value": "2P", "ValueVisible": true, "KeyVisible": null, "X": 180, "Y": 655, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [180, 655, 188.56201171875, 663]},
+    "p37": {"kind": "Attribute", "PrimitiveId": "p37", "ParentPrimitiveId": "p2", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": false, "X": 315, "Y": 670, "Rotation": 0, "FontSize": 6.75, "AlignMode": null, "Bold": false, "FillColor": null, "box": [315, 670, 331.75746154785156, 676.75]},
+    "p38": {"kind": "Attribute", "PrimitiveId": "p38", "ParentPrimitiveId": "p2", "Key": "Designator", "Value": "C3", "ValueVisible": true, "KeyVisible": false, "X": 315, "Y": 693, "Rotation": 0, "FontSize": 6.75, "AlignMode": null, "Bold": false, "FillColor": null, "box": [315, 693, 322.5548553466797, 699.75]},
+    "p39": {"kind": "Attribute", "PrimitiveId": "p39", "ParentPrimitiveId": "p3", "Key": "Designator", "Value": "R7", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 657, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 657, 448.9482421875, 665]},
+    "p40": {"kind": "Attribute", "PrimitiveId": "p40", "ParentPrimitiveId": "p3", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 635, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 635, 452.6259765625, 643]},
+    "p41": {"kind": "Attribute", "PrimitiveId": "p41", "ParentPrimitiveId": "p4", "Key": "Designator", "Value": "R8", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 607, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 607, 448.9482421875, 615]},
+    "p42": {"kind": "Attribute", "PrimitiveId": "p42", "ParentPrimitiveId": "p4", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 585, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 585, 452.6259765625, 593]},
+    "p43": {"kind": "Attribute", "PrimitiveId": "p43", "ParentPrimitiveId": "p5", "Key": "Designator", "Value": "R9", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 557, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 557, 448.9482421875, 565]},
+    "p44": {"kind": "Attribute", "PrimitiveId": "p44", "ParentPrimitiveId": "p5", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 535, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 535, 452.6259765625, 543]},
+    "p45": {"kind": "Attribute", "PrimitiveId": "p45", "ParentPrimitiveId": "p6", "Key": "Designator", "Value": "R10", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 507, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 507, 452.84130859375, 515]},
+    "p46": {"kind": "Attribute", "PrimitiveId": "p46", "ParentPrimitiveId": "p6", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 485, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 485, 452.6259765625, 493]},
+    "p47": {"kind": "Attribute", "PrimitiveId": "p47", "ParentPrimitiveId": "p7", "Key": "Designator", "Value": "R11", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 457, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 457, 452.32177734375, 465]},
+    "p48": {"kind": "Attribute", "PrimitiveId": "p48", "ParentPrimitiveId": "p7", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 435, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 435, 452.6259765625, 443]},
+    "p49": {"kind": "Attribute", "PrimitiveId": "p49", "ParentPrimitiveId": "p8", "Key": "Designator", "Value": "R13", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 357, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 357, 452.84130859375, 365]},
+    "p50": {"kind": "Attribute", "PrimitiveId": "p50", "ParentPrimitiveId": "p8", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 335, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 335, 452.6259765625, 343]},
+    "p51": {"kind": "Attribute", "PrimitiveId": "p51", "ParentPrimitiveId": "p9", "Key": "Designator", "Value": "R14", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 307, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 307, 452.84130859375, 315]},
+    "p52": {"kind": "Attribute", "PrimitiveId": "p52", "ParentPrimitiveId": "p9", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 285, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 285, 452.6259765625, 293]},
+    "p53": {"kind": "Attribute", "PrimitiveId": "p53", "ParentPrimitiveId": "p10", "Key": "Designator", "Value": "D2", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 672, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 672, 553.9482421875, 680]},
+    "p54": {"kind": "Attribute", "PrimitiveId": "p54", "ParentPrimitiveId": "p10", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 635, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 635, 558.6171875, 643]},
+    "p55": {"kind": "Attribute", "PrimitiveId": "p55", "ParentPrimitiveId": "p11", "Key": "Designator", "Value": "D3", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 622, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 622, 553.9482421875, 630]},
+    "p56": {"kind": "Attribute", "PrimitiveId": "p56", "ParentPrimitiveId": "p11", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 585, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 585, 558.6171875, 593]},
+    "p57": {"kind": "Attribute", "PrimitiveId": "p57", "ParentPrimitiveId": "p12", "Key": "Designator", "Value": "D4", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 572, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 572, 553.9482421875, 580]},
+    "p58": {"kind": "Attribute", "PrimitiveId": "p58", "ParentPrimitiveId": "p12", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 535, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 535, 558.6171875, 543]},
+    "p59": {"kind": "Attribute", "PrimitiveId": "p59", "ParentPrimitiveId": "p13", "Key": "Designator", "Value": "D5", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 522, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 522, 553.9482421875, 530]},
+    "p60": {"kind": "Attribute", "PrimitiveId": "p60", "ParentPrimitiveId": "p13", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 485, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 485, 558.6171875, 493]},
+    "p61": {"kind": "Attribute", "PrimitiveId": "p61", "ParentPrimitiveId": "p14", "Key": "Designator", "Value": "D6", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 472, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 472, 553.9482421875, 480]},
+    "p62": {"kind": "Attribute", "PrimitiveId": "p62", "ParentPrimitiveId": "p14", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 435, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 435, 558.6171875, 443]},
+    "p63": {"kind": "Attribute", "PrimitiveId": "p63", "ParentPrimitiveId": "p15", "Key": "Designator", "Value": "D7", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 422, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 422, 553.9482421875, 430]},
+    "p64": {"kind": "Attribute", "PrimitiveId": "p64", "ParentPrimitiveId": "p15", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 385, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 385, 558.6171875, 393]},
+    "p65": {"kind": "Attribute", "PrimitiveId": "p65", "ParentPrimitiveId": "p16", "Key": "Designator", "Value": "D8", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 372, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 372, 553.9482421875, 380]},
+    "p66": {"kind": "Attribute", "PrimitiveId": "p66", "ParentPrimitiveId": "p16", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 335, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 335, 558.6171875, 343]},
+    "p67": {"kind": "Attribute", "PrimitiveId": "p67", "ParentPrimitiveId": "p17", "Key": "Designator", "Value": "D9", "ValueVisible": true, "KeyVisible": false, "X": 545, "Y": 322, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [545, 322, 553.9482421875, 330]},
+    "p68": {"kind": "Attribute", "PrimitiveId": "p68", "ParentPrimitiveId": "p17", "Key": "Name", "Value": "LED", "ValueVisible": true, "KeyVisible": null, "X": 545, "Y": 285, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [545, 285, 558.6171875, 293]},
+    "p69": {"kind": "Attribute", "PrimitiveId": "p69", "ParentPrimitiveId": "p18", "Key": "Designator", "Value": "R12", "ValueVisible": true, "KeyVisible": false, "X": 440, "Y": 407, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": false, "FillColor": null, "box": [440, 407, 452.84130859375, 415]},
+    "p70": {"kind": "Attribute", "PrimitiveId": "p70", "ParentPrimitiveId": "p18", "Key": "Name", "Value": "={Value}", "ValueVisible": true, "KeyVisible": null, "X": 440, "Y": 385, "Rotation": 0, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [440, 385, 452.6259765625, 393]},
+    "p71": {"kind": "Attribute", "PrimitiveId": "p71", "ParentPrimitiveId": "p19", "Key": "Name", "Value": "VCC", "ValueVisible": true, "KeyVisible": null, "X": 390, "Y": 733, "Rotation": 0, "FontSize": null, "AlignMode": 6, "Bold": null, "FillColor": null, "box": [382.6103515625, 733, 397.3896484375, 741]},
+    "p72": {"kind": "Attribute", "PrimitiveId": "p72", "ParentPrimitiveId": "p23", "Key": "Name", "Value": "N17", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 650, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 650, 512.84130859375, 658]},
+    "p73": {"kind": "Attribute", "PrimitiveId": "p73", "ParentPrimitiveId": "p24", "Key": "Name", "Value": "N18", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 600, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 600, 512.84130859375, 608]},
+    "p74": {"kind": "Attribute", "PrimitiveId": "p74", "ParentPrimitiveId": "p25", "Key": "Name", "Value": "N19", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 550, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 550, 512.84130859375, 558]},
+    "p75": {"kind": "Attribute", "PrimitiveId": "p75", "ParentPrimitiveId": "p26", "Key": "Name", "Value": "N20", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 500, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 500, 512.84130859375, 508]},
+    "p76": {"kind": "Attribute", "PrimitiveId": "p76", "ParentPrimitiveId": "p27", "Key": "Name", "Value": "N21", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 450, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 450, 512.84130859375, 458]},
+    "p77": {"kind": "Attribute", "PrimitiveId": "p77", "ParentPrimitiveId": "p28", "Key": "Name", "Value": "N22", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 400, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 400, 512.84130859375, 408]},
+    "p78": {"kind": "Attribute", "PrimitiveId": "p78", "ParentPrimitiveId": "p29", "Key": "Name", "Value": "N23", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 350, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 350, 512.84130859375, 358]},
+    "p79": {"kind": "Attribute", "PrimitiveId": "p79", "ParentPrimitiveId": "p30", "Key": "Name", "Value": "N24", "ValueVisible": true, "KeyVisible": false, "X": 500, "Y": 300, "Rotation": null, "FontSize": null, "AlignMode": null, "Bold": null, "FillColor": null, "box": [500, 300, 512.84130859375, 308]},
+    "p80": {"kind": "Text", "PrimitiveId": "p80", "Content": "LED 指示电路    /    8 路", "X": 160, "Y": 760, "Rotation": 0, "FontSize": 15, "AlignMode": 1, "Bold": true, "box": [160, 745, 298.6214294433594, 760]},
+    "p81": {"kind": "Text", "PrimitiveId": "p81", "Content": "电源输入", "X": 160, "Y": 720, "Rotation": 0, "FontSize": 10, "AlignMode": 1, "Bold": true, "box": [160, 710, 195, 720]},
+    "p82": {"kind": "Text", "PrimitiveId": "p82", "Content": "限流电阻", "X": 430, "Y": 695, "Rotation": 0, "FontSize": 10, "AlignMode": 1, "Bold": true, "box": [430, 685, 465, 695]},
+    "p83": {"kind": "Text", "PrimitiveId": "p83", "Content": "指示灯", "X": 535, "Y": 695, "Rotation": 0, "FontSize": 10, "AlignMode": 1, "Bold": true, "box": [535, 685, 561.25, 695]},
+    "p84": {"kind": "Text", "PrimitiveId": "p84", "Content": "CH 01", "X": 340, "Y": 655, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 646, 362.3356170654297, 655]},
+    "p85": {"kind": "Text", "PrimitiveId": "p85", "Content": "CH 02", "X": 340, "Y": 605, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 596, 362.3356170654297, 605]},
+    "p86": {"kind": "Text", "PrimitiveId": "p86", "Content": "CH 03", "X": 340, "Y": 555, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 546, 362.3356170654297, 555]},
+    "p87": {"kind": "Text", "PrimitiveId": "p87", "Content": "CH 04", "X": 340, "Y": 505, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 496, 362.3356170654297, 505]},
+    "p88": {"kind": "Text", "PrimitiveId": "p88", "Content": "CH 05", "X": 340, "Y": 455, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 446, 362.3356170654297, 455]},
+    "p89": {"kind": "Text", "PrimitiveId": "p89", "Content": "CH 06", "X": 340, "Y": 405, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 396, 362.3356170654297, 405]},
+    "p90": {"kind": "Text", "PrimitiveId": "p90", "Content": "CH 07", "X": 340, "Y": 355, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 346, 362.3356170654297, 355]},
+    "p91": {"kind": "Text", "PrimitiveId": "p91", "Content": "CH 08", "X": 340, "Y": 305, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": true, "box": [340, 296, 362.3356170654297, 305]},
+    "p92": {"kind": "Text", "PrimitiveId": "p92", "Content": "线宽图例    /    LED v1", "X": 700, "Y": 760, "Rotation": 0, "FontSize": 14, "AlignMode": 1, "Bold": true, "box": [700, 746, 819.9001007080078, 760]},
+    "p93": {"kind": "Text", "PrimitiveId": "p93", "Content": "PCB 参考目标（mm / mil）    ·    各级下限待核    ·    依据设计线宽表", "X": 700, "Y": 736, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 727, 938.1503753662109, 736]},
+    "p94": {"kind": "Text", "PrimitiveId": "p94", "Content": "显示等级只表达布线意图，设计电流与分段依据见 net-class.md", "X": 700, "Y": 623, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 614, 920.2164459228516, 623]},
+    "p95": {"kind": "Text", "PrimitiveId": "p95", "Content": "铜厚、层别、温升和压降待核，未写入 PCB 规则。", "X": 700, "Y": 608, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 599, 878.1808776855469, 608]},
+    "p96": {"kind": "Text", "PrimitiveId": "p96", "Content": "01", "X": 700, "Y": 715, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 706, 708.7649536132812, 715]},
+    "p97": {"kind": "Text", "PrimitiveId": "p97", "Content": "0.15 / 5.9   指示支路", "X": 751, "Y": 715, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [751, 706, 821.9468688964844, 715]},
+    "p98": {"kind": "Text", "PrimitiveId": "p98", "Content": "02", "X": 700, "Y": 697, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 688, 708.7649536132812, 697]},
+    "p99": {"kind": "Text", "PrimitiveId": "p99", "Content": "0.20 / 7.9   供电 / 回流", "X": 751, "Y": 697, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [751, 688, 828.5148162841797, 697]},
+    "p100": {"kind": "Text", "PrimitiveId": "p100", "Content": "03", "X": 700, "Y": 679, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 670, 708.7649536132812, 679]},
+    "p101": {"kind": "Text", "PrimitiveId": "p101", "Content": "0.30 / 11.8   未使用", "X": 751, "Y": 679, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [751, 670, 817.8645172119141, 679]},
+    "p102": {"kind": "Text", "PrimitiveId": "p102", "Content": "04", "X": 700, "Y": 661, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 652, 708.7649536132812, 661]},
+    "p103": {"kind": "Text", "PrimitiveId": "p103", "Content": "0.40 / 15.7   未使用", "X": 751, "Y": 661, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [751, 652, 818.4493560791016, 661]},
+    "p104": {"kind": "Text", "PrimitiveId": "p104", "Content": "05", "X": 700, "Y": 643, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [700, 634, 708.7649536132812, 643]},
+    "p105": {"kind": "Text", "PrimitiveId": "p105", "Content": "0.50 / 19.7   未使用", "X": 751, "Y": 643, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [751, 634, 818.4493560791016, 643]},
+    "p106": {"kind": "Text", "PrimitiveId": "p106", "Content": "06", "X": 905, "Y": 715, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [905, 706, 913.7649536132812, 715]},
+    "p107": {"kind": "Text", "PrimitiveId": "p107", "Content": "0.60 / 23.6   未使用", "X": 956, "Y": 715, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [956, 706, 1023.4493560791016, 715]},
+    "p108": {"kind": "Text", "PrimitiveId": "p108", "Content": "07", "X": 905, "Y": 697, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [905, 688, 913.7649536132812, 697]},
+    "p109": {"kind": "Text", "PrimitiveId": "p109", "Content": "0.80 / 31.5   未使用", "X": 956, "Y": 697, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [956, 688, 1023.4493560791016, 697]},
+    "p110": {"kind": "Text", "PrimitiveId": "p110", "Content": "08", "X": 905, "Y": 679, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [905, 670, 913.7649536132812, 679]},
+    "p111": {"kind": "Text", "PrimitiveId": "p111", "Content": "1.00 / 39.4   未使用", "X": 956, "Y": 679, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [956, 670, 1023.4493560791016, 679]},
+    "p112": {"kind": "Text", "PrimitiveId": "p112", "Content": "09", "X": 905, "Y": 661, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [905, 652, 913.7649536132812, 661]},
+    "p113": {"kind": "Text", "PrimitiveId": "p113", "Content": "1.50 / 59.1   未使用", "X": 956, "Y": 661, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [956, 652, 1023.4493560791016, 661]},
+    "p114": {"kind": "Text", "PrimitiveId": "p114", "Content": "10", "X": 905, "Y": 643, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [905, 634, 913.7649536132812, 643]},
+    "p115": {"kind": "Text", "PrimitiveId": "p115", "Content": "2.00 / 78.7   未使用", "X": 956, "Y": 643, "Rotation": 0, "FontSize": 9, "AlignMode": 1, "Bold": false, "box": [956, 634, 1023.4493560791016, 643]},
+    "p116": {"kind": "Rectangle", "PrimitiveId": "p116", "TopLeftX": 140, "TopLeftY": 790, "Width": 510, "Height": 570, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 1, "FillColor": null, "FillStyle": null, "box": [139.5, 219.5, 650.5, 790.5]},
+    "p117": {"kind": "Rectangle", "PrimitiveId": "p117", "TopLeftX": 680, "TopLeftY": 790, "Width": 440, "Height": 210, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 1, "FillColor": null, "FillStyle": null, "box": [679.5, 579.5, 1120.5, 790.5]},
+    "p118": {"kind": "Rectangle", "PrimitiveId": "p118", "TopLeftX": 715, "TopLeftY": 711, "Width": 29, "Height": 0, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [714.5, 710.49, 744.5, 711.5]},
+    "p119": {"kind": "Rectangle", "PrimitiveId": "p119", "TopLeftX": 715, "TopLeftY": 693.5, "Width": 29, "Height": 1, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [714.5, 692, 744.5, 694]},
+    "p120": {"kind": "Rectangle", "PrimitiveId": "p120", "TopLeftX": 715, "TopLeftY": 676, "Width": 29, "Height": 2, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [714.5, 673.5, 744.5, 676.5]},
+    "p121": {"kind": "Rectangle", "PrimitiveId": "p121", "TopLeftX": 715, "TopLeftY": 658.5, "Width": 29, "Height": 3, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [714.5, 655, 744.5, 659]},
+    "p122": {"kind": "Rectangle", "PrimitiveId": "p122", "TopLeftX": 715, "TopLeftY": 641, "Width": 29, "Height": 4, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [714.5, 636.5, 744.5, 641.5]},
+    "p123": {"kind": "Rectangle", "PrimitiveId": "p123", "TopLeftX": 920, "TopLeftY": 713.5, "Width": 29, "Height": 5, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [919.5, 708, 949.5, 714]},
+    "p124": {"kind": "Rectangle", "PrimitiveId": "p124", "TopLeftX": 920, "TopLeftY": 696, "Width": 29, "Height": 6, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [919.5, 689.5, 949.5, 696.5]},
+    "p125": {"kind": "Rectangle", "PrimitiveId": "p125", "TopLeftX": 920, "TopLeftY": 678.5, "Width": 29, "Height": 7, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [919.5, 671, 949.5, 679]},
+    "p126": {"kind": "Rectangle", "PrimitiveId": "p126", "TopLeftX": 920, "TopLeftY": 661, "Width": 29, "Height": 8, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [919.5, 652.5, 949.5, 661.5]},
+    "p127": {"kind": "Rectangle", "PrimitiveId": "p127", "TopLeftX": 920, "TopLeftY": 643.5, "Width": 29, "Height": 9, "Rotation": 0, "CornerRadius": 0, "LineWidth": 1, "LineType": 0, "FillColor": "#17665D", "FillStyle": null, "box": [919.5, 634, 949.5, 644]}
+  }
+}

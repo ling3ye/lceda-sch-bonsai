@@ -1,4 +1,4 @@
-# sch-beauty v1.0.1
+# sch-beauty v1.1.0
 
 支持[指定页只读采集、快照比较与器件孤岛检查](references/snapshots.md)，也支持离线讲解电路、按功能分组和在当前工程纠正归属。可直接[复制试用](evals/reading.md)。
 
@@ -6,9 +6,39 @@
 
 CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供的电路设计绘制；美化已有原理图时只改表达，不改连接，前后网表必须逐脚一致。在已核实的独立测试工程支持单页局部改动和明确模板新绘；固定 CTRL 指示模块可在新测试工程内真实迁移。
 
+## 从逐脚连接生成电源图
+
+![AXP2101 五路开关稳压、反馈与辅助电源，嘉立创 EDA 保存重开后导出](evals/drawing/axp2101.png)
+
+程序从真实库脚位和逐脚连接识别支路。芯片按原脚序扇出，五路开关稳压排在同一个框内。前三列可沿输入去耦、开关节点和电感读取，输出下方的细线标出采样网和实际反馈脚。第五路保留分压中点。样例用于布局回归，未经电气设计验证。
+
+```sh
+python3 scripts/eda.py --check
+python3 scripts/schematic.py recognize evals/drawing/axp2101.json evals/drawing/axp-library.json
+python3 scripts/schematic.py preview evals/drawing/axp2101.json evals/drawing/axp-library.json --out out/pmic
+python3 scripts/schematic.py verify evals/drawing/axp2101.json evals/drawing/axp-library.json --after evals/drawing/axp-readback.json
+```
+
+详见[输入与组合规则](references/topology.md)和[双样例验收记录](evals/topology.md)。仅支持已明确的单页设计和文档中列出的接法。复杂网络存在歧义时先列待定项。
+
+## 重复指示通道
+
+![嘉立创 EDA 专业版重开导出的八路指示电路](evals/drawing/eight.png)
+
+新版用同一组功能框展示重复通道，标出输入、限流和指示功能。每个中点保留独立网名，连续供电轨和地轨只保留必要标识。真实重开验证覆盖单路与八路。详见[复现步骤与限制](evals/release.md)。
+
+```sh
+python3 scripts/eda.py --check
+python3 scripts/schematic.py --help
+python3 scripts/schematic.py preview evals/drawing/eight-widths.json evals/drawing/library.json --out out/demo
+python3 scripts/schematic.py verify evals/drawing/eight-widths.json evals/drawing/library.json --after evals/drawing/eight-readback.json
+```
+
+预览用新目录，打开其中的 preview.svg。最后一条命令复核已脱敏的回读样本。这些命令不会新建或修改工程。
+
 ## 现状
 
-当前版本 **v1.0.1**（2026-12-21）。2026-12-16 立项。第 01～14 轮均有受限实现。第 14 轮的真实迁移仅限新建的固定指示模块测试工程。
+当前版本 **v1.1.0**（2026-12-22）。2026-12-16 立项。第 01～14 轮均有受限实现。第 14 轮的真实迁移仅限新建的固定指示模块测试工程。
 
 | 部分 | 状态 |
 |---|---|
@@ -17,8 +47,9 @@ CLI 调用统一由 `scripts/eda.py` 适配。新建原理图时按用户提供�
 | 排块算法（`scripts/pack.py`） | 已实现，瀑布流、按行、功能带三种模式，8 项离线测试通过 |
 | EDA 适配层（`scripts/eda.py`） | 查询接口与活动会话，指定页只读 invoke。4.1.128 新建单页实测通过，见[验收记录](evals/stage2.md) |
 | 快照比较与器件孤岛 | 已实测单页实线与双标签版本，见[样例与边界](evals/stage2.md) |
-| 实测与预览 | 当前页逐图元实测，按分组生成 SVG 外框、位移和越界清单 |
-| 模板新绘 | 明确设计与库映射的新单页指示支路、1～8 路阵列，按设计逐脚验收，见[说明](references/new-drawing.md) |
+| 实测与预览 | 真实边界、去重已有框、网格位移、锁区避让。提供设计时模拟移动顺序并复核边界 |
+| 电源组合模板 | 从逐脚图识别串联、挂轨、分压反馈、芯片扇出、重复阵列和连接器，自动拼版、保存、重开及复核 |
+| 指示模板新绘 | 明确设计与库映射的新单页指示支路、1～8 路阵列，按设计逐脚验收，见[说明](references/new-drawing.md) |
 | 跨页 | 两页端口语义实测、双向追脚、缺端口/作用域/缺页拦截；[固定指示模块保身份迁移](references/paging.md)，见[第四阶段验收](evals/stage4.md) |
 | 局部写入 | 指定工程加框、标题、整块平移、同轴双标签信号改实线。见[操作边界](references/layout.md)和[第三阶段验收](evals/stage3.md) |
 
@@ -40,10 +71,11 @@ docs/               开发记录
 默认按 .eprj3 完整路径[选择编辑会话](references/drawing.md#编辑会话)。目标已打开时实时编辑，未打开或新建时后台无头编辑。只关闭本次创建的后台会话。启动检查后，离线分析不再访问客户端或网络。
 
 ```bash
-git clone <仓库地址> ~/.workbuddy/skills/sch-beauty
+# 解压到宿主技能目录，已有同名版本时先另存，确保目标目录中没有旧版
+unzip -n sch-beauty-1.0.2.zip -d ~/.workbuddy/skills
 ```
 
-每次 `git commit` 自动递增版本号（patch 位）。克隆或换机器后在仓库根目录装一次钩子：
+源码仓库中每次 `git commit` 自动递增版本号（patch 位）。克隆或换机器后在仓库根目录装一次钩子：
 
 ```bash
 ln -sf ../../scripts/hooks/pre-commit .git/hooks/pre-commit
@@ -68,20 +100,8 @@ python3 scripts/eda.py
 分组、纠正、快照、孤岛和排块的离线测试，不需要客户端：
 
 ```bash
+python3 -m unittest discover -s tests
 python3 tests/test_pack.py
-python3 tests/test_groups.py
-python3 tests/test_corrections.py
-python3 tests/test_group_cli.py
-python3 tests/test_capture.py
-python3 tests/test_compare.py
-python3 tests/test_islands.py
-python3 tests/test_layout.py
-python3 tests/test_emit.py
-python3 tests/test_route.py
-python3 tests/test_draw.py
-python3 tests/test_channels.py
-python3 tests/test_paging.py
-python3 tests/test_migration.py
 node --test tests/test_*_js.js  # JS 替身测试需 Node.js
 ```
 
@@ -93,8 +113,8 @@ python3 scripts/pack.py
 
 ## 设计要点
 
-- 宿主判断设计与相对摆法，程序计算绝对坐标。
-- 尺寸读回真实边界，不估算。
+- 宿主确认设计与来源库，组合模板从逐脚路径确定分组、相对摆法和坐标。
+- 预演用库几何和文字宽度估计占位，验收用真实回读边界。
 - 整页排块由程序算，同一份输入永远出同样的结果。
 - 块内先画电路骨架和真实导线，再贴边界标签，最后写说明。
 - 相关的器件放在一起，同构实例合并成一个块。
@@ -103,9 +123,9 @@ python3 scripts/pack.py
 ## 已知限制
 
 - 工程接口只针对嘉立创 EDA 专业版桌面客户端。
-- 4.1.128 已实测 BBox 和标题写入。无通用回滚保障。仅单页单单元、全接通、原网名与锁定范围明确、设计和工程库证据完整的测试工程。同一原理图内已验证固定模块跨页迁移。任意工程迁移、层次作用域、隐藏脚、复杂器件、自动绕障和任意图元锁状态未验证。
-- 排版预览只画外框；新绘预览显示拓扑与计划线宽，缺级时标记阻止构建。不能直接应用任意整页。[线宽分级、图例与验收](references/wire-width.md#执行与验收)为新绘强制步骤。分段依据由设计者提供，不自动计算 PCB 载流能力。
-- 第四阶段 168 项自动化测试通过（Python 152、JavaScript 16），其中第四阶段新增 59 项。真实与模拟覆盖、失败工程及重开记录见[第四阶段验收](evals/stage4.md)。
+- 4.1.128 已实测 BBox 和标题写入。无通用回滚保障。仅单页单单元、全接通、原网名与锁定范围明确、设计和工程库证据完整的测试工程。同一原理图内已验证固定模块跨页迁移。任意工程迁移、层次作用域、隐藏脚、任意复杂芯片、自动绕障和任意图元锁状态未验证。
+- 已有图排版预览展示外框，可额外模拟移动。新绘预览展示符号示意、功能框与计划线宽，缺级时标记阻止构建。不能直接应用任意整页。[线宽分级、图例与验收](references/wire-width.md#执行与验收)为新绘强制步骤。分段依据由设计者提供，不自动计算 PCB 载流能力。
+- 本版 256 项自动化测试通过（Python 222、独立排块测试 8、JavaScript 26）。电源图见[组合验收](evals/topology.md)。单路及八路客户端实测见[新版验收](evals/release.md)，早期跨页结果见[第四阶段验收](evals/stage4.md)。
 
 ## 许可证
 

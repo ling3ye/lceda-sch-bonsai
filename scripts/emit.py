@@ -46,8 +46,8 @@ def preview(raw, plan, group, op, **opts):
         return route(raw, plan, group, keys, opts["net"], opts["view"])
     if op == "move":
         move = movement(raw["objects"], keys, opts["delta"])
-        clear(raw, plan, keys, m["content"])
-        clear(raw, plan, keys, shift(m["content"], move["delta"]))
+        clear(raw, plan, keys, m["occupied"])
+        clear(raw, plan, keys, shift(m["occupied"], move["delta"]))
         return dict(op=op, group=group, **move)
     if op == "frame":
         require(

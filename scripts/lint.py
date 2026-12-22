@@ -1,4 +1,4 @@
-"""只预览外框。原点和输出为 EDA 坐标，pack 内部向下。"""
+"""外框布局与可选逐组移动预演。原点和输出为 EDA 坐标，pack 内部向下。"""
 
 import argparse
 import json
@@ -7,8 +7,9 @@ from pathlib import Path
 
 from groups import read, require
 from islands import point
-from measure import bounds, dump, measure
+from measure import bounds, dump, measure, parent, visible
 from pack import pack
+from translate import shift, translated
 
 
 def overlap(a, b, touch=False):
@@ -25,59 +26,176 @@ def box(v):
     return bounds(dict(PrimitiveId="区域", box=v))
 
 
-def lint(plan):
-    left, bottom, right, top = box(plan["area"])
+def grid_candidates(goal, edges):
+    """A nearest legal interval endpoint must occur at the target or an obstacle edge."""
+    from math import floor
+
+    values = set()
+    for v in [goal, *edges]:
+        base = floor(v / 10) * 10
+        values.update((base - 10, base, base + 10))
+    return sorted(values, key=lambda v: (abs(v - goal), abs(v), v))
+
+
+def place(old, target, area, blocks, exclusions, gap):
+    """Keep exact bounds. Snap only the translation, never the individual objects."""
+    l, b, r, t = old
+    x, y = target[0] - l, target[1] - t
+    forbidden = [[a - gap, c - gap, d + gap, e + gap] for a, c, d, e in blocks]
+    boxes = forbidden + exclusions
+    xs = grid_candidates(
+        x, [area[0] - l, area[2] - r] + [v for a, _, c, _ in boxes for v in (a - r, c - l)]
+    )
+    ys = grid_candidates(
+        y, [area[1] - b, area[3] - t] + [v for _, a, _, c in boxes for v in (a - t, c - b)]
+    )
+    best = None
+    for dx in xs:
+        if best and (dx - x) ** 2 > best[0]:
+            break
+        if l + dx < area[0] or r + dx > area[2]:
+            continue
+        for dy in ys:
+            score = (dx - x) ** 2 + (dy - y) ** 2
+            if best and score >= best[0]:
+                break
+            if b + dy < area[1] or t + dy > area[3]:
+                continue
+            rect = shift(old, [dx, dy])
+            if any(overlap(rect, o, gap == 0) for o in forbidden) or any(
+                overlap(rect, o, True) for o in exclusions
+            ):
+                continue
+            best = score, dx, dy
+            break
+    return list(best[1:]) if best else [xs[0], ys[0]]
+
+
+def lint(plan, obstacles=()):
+    area = box(plan["area"])
+    left, bottom, right, top = area
     x, y = point(plan.get("origin", [left, top]))
-    point([plan["gap"], 0])
-    require(plan["gap"] >= 0, "负间距")
-    blocks, moves, issues = [], [], []
-    for g in plan["groups"]:
+    gap = point([plan["gap"], 0])[0]
+    require(gap >= 0, "负间距")
+    groups = {g["id"]: g for g in plan["groups"]}
+    reserved = [box(r) for r in plan["reserved"]]
+    exclusions = reserved + list(obstacles)
+    fixed = [g["measured"]["frame"] for g in groups.values() if g.get("locked")]
+    blocks = [
+        dict(id=k, w=g["measured"]["w"], h=g["measured"]["h"], band=g.get("band", k))
+        for k, g in groups.items()
+        if not g.get("locked")
+    ]
+    placed, _ = pack(blocks, plan.get("cols", 2), gap, plan["mode"], right - x)
+    deltas, tails, issues = {}, {}, []
+    for p in placed:
+        gid = p["id"]
+        old = groups[gid]["measured"]["frame"]
+        target = [x + p["x"], y - p["y"]]
+        if plan["mode"] == "bands" and p["col"] in tails:
+            prev = tails[p["col"]]
+            target = [prev[0], prev[1] - gap]
+        delta = place(old, target, area, fixed, exclusions, gap)
+        deltas[gid] = delta
+        new = shift(old, delta)
+        if plan["mode"] == "bands" and p["col"] in tails:
+            if abs(new[0] - prev[0]) > 5 or new[3] > prev[1] - gap:
+                issues.append([gid, "同带顺序或左边界无法保持", p["col"]])
+        tails[p["col"]] = new
+        fixed.append(new)
+
+    moves = []
+    for gid, g in groups.items():
         m = g["measured"]
-        if not g.get("locked"):
-            blocks.append(dict(id=g["id"], w=m["w"], h=m["h"], band=g.get("band", g["id"])))
-    placed, _ = pack(blocks, plan.get("cols", 2), plan["gap"], plan["mode"], right - x)
-    starts = {b["id"]: (x + b["x"], y - b["y"]) for b in placed}
-    for g in plan["groups"]:
-        gid, m = g["id"], g["measured"]
         old = m["frame"]
-        l, t = starts.get(gid, (old[0], old[3]))
-        b = [l, t - m["h"], l + m["w"], t]
-        for axis, delta in (
+        delta = deltas.get(gid, [0, 0])
+        rect = shift(old, delta)
+        l, b, r, t = rect
+        for axis, amount in (
             ("超宽", m["w"] - (right - left)),
             ("超高", m["h"] - (top - bottom)),
             ("左", left - l),
-            ("右", b[2] - right),
+            ("右", r - right),
             ("上", t - top),
-            ("下", bottom - b[1]),
+            ("下", bottom - b),
         ):
-            if delta > 0:
-                issues.append([gid, axis, delta])
-        for region in plan["reserved"]:
-            if overlap(b, box(region)):
+            if amount > 0:
+                issues.append([gid, axis, amount])
+        for region in reserved:
+            if overlap(rect, region, True):
                 issues.append([gid, "标题栏", region])
+        if not g.get("locked"):
+            for region in obstacles:
+                if overlap(rect, region, True):
+                    issues.append([gid, "外部图元", region])
         for other in moves:
-            if overlap(b, other["to"]):
+            a = other["to"]
+            if overlap(rect, a, True):
                 issues.append(
                     [gid, "锁区重叠" if g.get("locked") or other["locked"] else "重叠", other["id"]]
                 )
-        moves.append(
-            dict(
-                id=gid,
-                locked=g.get("locked", False),
-                original=old,
-                to=b,
-                delta=[l - old[0], t - old[3]],
-            )
-        )
+            elif overlap([l - gap, b - gap, r + gap, t + gap], a):
+                issues.append([gid, "间距不足", other["id"]])
+        moves.append(dict(id=gid, locked=g.get("locked", False), original=old, to=rect, delta=delta))
     return dict(
         mode=plan["mode"],
-        area=plan["area"],
-        reserved=plan["reserved"],
+        area=area,
+        reserved=reserved,
         moves=moves,
         issues=issues,
         unit="10mil",
         scope="仅模块外框",
     )
+
+
+def preflight(raw, plan, design=None):
+    """Simulate legal one-at-a-time moves, including intermediate collisions and anchors."""
+    from copy import deepcopy
+
+    from emit import preview
+    from evidence import verified
+
+    measured = measure(raw, plan)
+    if design is None:
+        return lint(measured)
+    verified(raw, design)
+    outside = set(plan["outside"])
+    obstacles = [
+        bounds(r)
+        for k, r in raw["objects"].items()
+        if visible(r) and (k in outside or (r["kind"] == "Attribute" and parent(r) in outside))
+    ]
+    report = lint(measured, obstacles)
+    report.update(scope="移动预演未通过", order=[])
+    if report["issues"]:
+        return report
+    scene = deepcopy(raw)
+    pending = {m["id"]: m["delta"] for m in report["moves"] if any(m["delta"])}
+    while pending:
+        failures = []
+        for gid, delta in list(pending.items()):
+            try:
+                action = preview(scene, plan, gid, "move", delta=delta)
+            except (ValueError, KeyError, TypeError) as exc:
+                failures.append([gid, "移动受阻", str(exc)])
+                continue
+            for k in action["keys"]:
+                scene["objects"][k] = translated(scene["objects"][k], delta)
+            report["order"].append(gid)
+            del pending[gid]
+            break
+        else:
+            report.update(issues=failures, order=[])
+            return report
+    # The final simulated bounds must be the bounds shown to the reader.
+    final = measure(scene, plan)
+    for g, m in zip(final["groups"], report["moves"]):
+        require(
+            all(abs(a - b) < 1e-7 for a, b in zip(g["measured"]["frame"], m["to"])),
+            f"{g['id']} 预演边界与目标不符",
+        )
+    report["scope"] = "移动预演通过"
+    return report
 
 
 def svg(report):
@@ -97,7 +215,7 @@ def svg(report):
     x, y, r, t = [fn(b[0][i] for b in shapes) for i, fn in enumerate((min, min, max, max))]
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x - 20} {-t - 52} {r - x + 40} {t - y + 72}">',
-        f'<text x="{x}" y="{-t - 18}" fill="#475569">仅模块外框 · {report["mode"]} · 10 mil</text>',
+        f'<text x="{x}" y="{-t - 18}" fill="#475569">{report["scope"]} · {report["mode"]} · 10 mil</text>',
     ]
     for (l, b, right, top), label, stroke, fill in shapes:
         out.append(
@@ -113,8 +231,9 @@ if __name__ == "__main__":
     p.add_argument("--dry-run", required=True, action="store_true")
     for k in ("plan", "raw", "out", "svg"):
         p.add_argument("--" + k, required=True, type=Path)
+    p.add_argument("--design", type=Path)
     args = p.parse_args()
-    report = lint(measure(read(args.raw), read(args.plan)))
+    report = preflight(read(args.raw), read(args.plan), read(args.design) if args.design else None)
     dump(report, args.out)
     with args.svg.open("x") as f:
         f.write(svg(report))

@@ -1,0 +1,447 @@
+{
+  "schema": "topology-v1",
+  "project": "AXP2101-layout-test",
+  "confirmed": true,
+  "purpose": "合成排版测试，参数与连接仅供图形回归，未经电气设计验证",
+  "ground": "GND",
+  "power": [
+    "SYS_MAIN",
+    "VBUS",
+    "BAT"
+  ],
+  "parts": {
+    "U1": {
+      "kind": "ic",
+      "library": "AXP2101",
+      "value": "AXP2101"
+    },
+    "L1": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C1": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C6": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L2": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C2": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C7": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L3": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C3": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C8": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L4": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C4": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C9": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L5": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C5": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C10": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "R1": {
+      "kind": "resistor",
+      "library": "0603WAF3903T5E",
+      "value": "390kΩ"
+    },
+    "R2": {
+      "kind": "resistor",
+      "library": "0603WAF1503T5E",
+      "value": "150kΩ"
+    },
+    "R3": {
+      "kind": "resistor",
+      "library": "0603WAF1001T5E",
+      "value": "1kΩ"
+    },
+    "D1": {
+      "kind": "led",
+      "library": "HX_R_002(RED)",
+      "value": "RED"
+    },
+    "C11": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C12": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C13": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C14": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C15": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C16": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C17": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C18": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C19": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C20": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C21": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C22": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C23": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C24": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C25": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C26": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "J1": {
+      "kind": "connector",
+      "library": "HDR-M_2.54_1x2P",
+      "value": "2P"
+    },
+    "J2": {
+      "kind": "connector",
+      "library": "HDR-M_2.54_1x2P",
+      "value": "2P"
+    },
+    "J3": {
+      "kind": "connector",
+      "library": "HDR-M_2.54_1x2P",
+      "value": "2P"
+    },
+    "J4": {
+      "kind": "connector",
+      "library": "HDR-M_2.54_1x2P",
+      "value": "2P"
+    }
+  },
+  "nets": {
+    "AXP_LEDK": [
+      "U1.1",
+      "D1.2"
+    ],
+    "AXP_VREF": [
+      "U1.2",
+      "C22.1"
+    ],
+    "GND": [
+      "U1.3",
+      "U1.41",
+      "C1.2",
+      "C6.2",
+      "C2.2",
+      "C7.2",
+      "C3.2",
+      "C8.2",
+      "C4.2",
+      "C9.2",
+      "C5.2",
+      "C10.2",
+      "R2.2",
+      "C11.2",
+      "C12.2",
+      "C13.2",
+      "C14.2",
+      "C15.2",
+      "C16.2",
+      "C17.2",
+      "C18.2",
+      "C19.2",
+      "C20.2",
+      "C21.2",
+      "C22.2",
+      "C23.2",
+      "C24.2",
+      "C25.2",
+      "C26.2"
+    ],
+    "AXP_DC3": [
+      "U1.4",
+      "L3.2",
+      "C8.1"
+    ],
+    "AXP_LX3": [
+      "U1.5",
+      "L3.1"
+    ],
+    "SYS_MAIN": [
+      "U1.6",
+      "U1.7",
+      "U1.13",
+      "U1.17",
+      "U1.23",
+      "U1.24",
+      "U1.34",
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1",
+      "R3.1",
+      "C20.1",
+      "C21.1"
+    ],
+    "AXP_LX4": [
+      "U1.8",
+      "L4.1"
+    ],
+    "AXP_DC4": [
+      "U1.9",
+      "L4.2",
+      "C9.1"
+    ],
+    "AXP_CPU": [
+      "U1.10",
+      "C17.1"
+    ],
+    "AXP_SW4": [
+      "U1.11",
+      "C19.1"
+    ],
+    "AXP_B1": [
+      "U1.12",
+      "C15.1"
+    ],
+    "AXP_B2": [
+      "U1.14",
+      "C16.1"
+    ],
+    "AXP_A4": [
+      "U1.15",
+      "C14.1"
+    ],
+    "AXP_A3": [
+      "U1.16",
+      "C13.1"
+    ],
+    "AXP_A1": [
+      "U1.18",
+      "C11.1"
+    ],
+    "AXP_A2": [
+      "U1.19",
+      "C12.1"
+    ],
+    "AXP_SW1": [
+      "U1.20",
+      "C18.1"
+    ],
+    "AXP_DC1": [
+      "U1.21",
+      "L1.2",
+      "C6.1"
+    ],
+    "AXP_LX1": [
+      "U1.22",
+      "L1.1"
+    ],
+    "AXP_LX2": [
+      "U1.25",
+      "L2.1"
+    ],
+    "AXP_DC2": [
+      "U1.26",
+      "L2.2",
+      "C7.1"
+    ],
+    "AXP_BACK": [
+      "U1.27",
+      "C23.1"
+    ],
+    "AXP_RTC": [
+      "U1.28",
+      "C24.1"
+    ],
+    "AXP_PWROK": [
+      "U1.29",
+      "J2.2"
+    ],
+    "AXP_PWRON": [
+      "U1.30",
+      "J2.1"
+    ],
+    "AXP_TS": [
+      "U1.31",
+      "J3.1"
+    ],
+    "AXP_FB5": [
+      "U1.32",
+      "R1.2",
+      "R2.1"
+    ],
+    "BAT": [
+      "U1.33",
+      "J1.2"
+    ],
+    "AXP_LX5": [
+      "U1.35",
+      "L5.1"
+    ],
+    "AXP_VMID": [
+      "U1.36",
+      "C25.1"
+    ],
+    "VBUS": [
+      "U1.37",
+      "C26.1",
+      "J1.1"
+    ],
+    "AXP_IRQ": [
+      "U1.38",
+      "J3.2"
+    ],
+    "AXP_I2C_SDA": [
+      "U1.39",
+      "J4.1"
+    ],
+    "AXP_I2C_SCL": [
+      "U1.40",
+      "J4.2"
+    ],
+    "AXP_DC5": [
+      "L5.2",
+      "C10.1",
+      "R1.1"
+    ],
+    "LED_A": [
+      "R3.2",
+      "D1.1"
+    ]
+  },
+  "decoupling": {
+    "C1": "U1.23",
+    "C2": "U1.24",
+    "C3": "U1.6",
+    "C4": "U1.7",
+    "C5": "U1.34",
+    "C20": "U1.17",
+    "C21": "U1.13"
+  },
+  "channels": [
+    {
+      "index": 5,
+      "switch": "U1.35",
+      "input": "U1.34",
+      "feedback": "U1.32",
+      "label": "FB5"
+    }
+  ],
+  "interfaces": [
+    {
+      "scope": "private",
+      "prefix": "AXP_I2C",
+      "signals": [
+        "SDA",
+        "SCL"
+      ]
+    }
+  ],
+  "widths": {
+    "source": "排版测试分段表",
+    "version": "v1",
+    "levels": {
+      "signal": 1,
+      "sense": 1,
+      "ground": 2,
+      "power": 2,
+      "switch": 3,
+      "output": 3
+    }
+  }
+}

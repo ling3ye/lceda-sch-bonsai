@@ -22,7 +22,7 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
         rows     同行顶对齐，放满一行换行。阅读顺序严格，矮块下面会留空白。
         bands    功能带：同一 band 的块占一列，自上而下堆叠；band 按首次
                  出现的顺序从左到右排。相关的块不会被打散。cols 不参与。
-    page_width: 只在 bands 模式下使用。一行放不下时，整个带换到下一行。
+    page_width: rows 按页宽和列数换行，bands 整带换行。
     返回 (带 x、y、col 的块列表, 内容总高度)
     """
     if cols < 1:
@@ -39,7 +39,7 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
     col_bottom = [0] * cols
     placed: list[dict] = []
 
-    row_x, row_y, row_h = 0, 0, 0
+    row_x, row_y, row_h, row_count = 0, 0, 0, 0
 
     for block in blocks:
         if mode == "masonry":
@@ -47,10 +47,11 @@ def pack(blocks: list[dict], cols: int = 2, gap: int = 40,
             x, y = col * col_w, col_bottom[col]
             col_bottom[col] = y + block["h"] + gap
         else:
-            if row_x > 0 and row_x + block["w"] > cols * col_w:
+            if row_count == cols or (row_count and page_width is not None and row_x + block["w"] > page_width):
                 row_y += row_h + gap
-                row_x, row_h = 0, 0
-            col = min(row_x // col_w, cols - 1)
+                row_x, row_h, row_count = 0, 0, 0
+            col = row_count
+            row_count += 1
             x, y = row_x, row_y
             row_x += block["w"] + gap
             row_h = max(row_h, block["h"])

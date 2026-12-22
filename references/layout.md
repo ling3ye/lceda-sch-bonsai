@@ -12,6 +12,17 @@ python3 scripts/measure.py --raw RAW --plan PLAN --out layout-plan.json
 
 PLAN 绑定 project、page，groups 沿用分组 id、members。宿主按真实 ID 把组内导线、网络标识和说明放入 include，属性随宿主。跨组实线整根放 outside，不裁切，不重复归属。已有装饰框可放 outside。核对每条相关线和文字的归属再测量。报告 measured.content 内容、frame 外框和 edges 四边来源，用 RAW.objects 将 ID 还原为具体位号、文字或线。所有框均为 [左,下,右,上]，Y 向上，每单位 10 mil。padding 四周等量，titleHeight 是额外预留区，尚未创建的标题无实测宽度。
 
+## 统一排版入口
+
+```sh
+python3 scripts/schematic.py layout RAW PLAN --out OUT
+python3 scripts/schematic.py layout RAW PLAN --design DESIGN --out CHECKED
+```
+
+各自使用新目录。第二条在内存逐组调用与单项操作相同的移动预演，考虑 outside 及可见属性，按 order 模拟中间状态，再核对最终框。失败时检查 issues，不执行部分结果。预演通过仍需写入授权和每步当前基线。两者均不落图。
+
+measured.content 记录内容，occupied 包括所有已绘装饰。include 中唯一包住全部内容的无填充矩形作为 existingFrame，直接复用其实测外沿，匹配 title 的标题随框移动。未包住全部内容的装饰不按已有外框复用。排版保留真实小数边界，只让位移落在 10 的整数倍上，避开锁区和保留区。gap 是最小净间距，同带左边界允许半个网格的误差。原位不动时跳过。
+
 ## 只预览
 
 ```sh

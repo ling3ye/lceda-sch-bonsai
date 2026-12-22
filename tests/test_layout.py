@@ -46,7 +46,9 @@ class Layout(unittest.TestCase):
         self.assertEqual(a, lint(p))
         self.assertFalse(a["issues"])
         i, f, _, u = a["moves"]
-        self.assertEqual(i["to"][0], f["to"][0])
+        # Fractional body edges differ by two units even at the closest legal grid offsets.
+        self.assertEqual(abs(i["to"][0] - f["to"][0]), 2)
+        self.assertTrue(all(v % 10 == 0 for m in a["moves"] for v in m["delta"]))
         self.assertEqual(i["to"][1] - f["to"][3], 30)
         self.assertEqual(u["delta"], [0, 0])
         p["area"][2] = p["area"][0] + max(g["measured"]["w"] for g in p["groups"]) - 12

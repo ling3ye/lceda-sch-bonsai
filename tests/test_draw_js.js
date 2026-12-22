@@ -54,7 +54,7 @@ print(json.dumps(plan(read(data/'single-widths.json'), read(data/'library.json')
     assert.deepEqual(bars, expected.legend.bars.map(([x,y,w,h]) =>
         [x,y,w,h,0,0,color,color,1,0,'Solid']));
     assert.deepEqual(texts, expected.legend.texts.map(([x,y,text,size]) =>
-        [x,y,text,0,color,'Arial',size,false,false,false,1]));
+        [x,y,text,0,color,'Arial',size,size>=12,false,false,1]));
 });
 
 for (const [kind, error] of [['Rectangle', /示意绘制失败/], ['Text', /图例文字失败/]]) {
@@ -68,3 +68,74 @@ for (const [kind, error] of [['Rectangle', /示意绘制失败/], ['Text', /图�
         assert.deepEqual(f.log, ['ready', 'part', 'wire']);
     });
 }
+
+test('给位号留间距，只隐藏带标识公共轨的导线名称', async () => {
+    const f=fixture(), p=f.args.action.plan, changes=[];
+    p.schema=3;
+    p.appearance={frame:[10,10,80,80],labels:[[12,70,'指示',10,'#173F52']]};
+    p.legend.box=[90,10,160,80];
+    p.flags=[['Power','VCC',10,20]];
+    f.eda.sch_PrimitiveComponent.createNetFlag=()=>({getState_PrimitiveId:()=>'power'});
+    const wire=(id,name)=>({getState_Net:()=>name,getState_PrimitiveId:()=>id});
+    f.eda.sch_PrimitiveWire.getAll=()=>[wire('rail','VCC'),wire('w','N17')];
+    const attr=(id,host,key,value)=>({
+        getState_ParentPrimitiveId:()=>host,getState_PrimitiveId:()=>id,
+        getState_Key:()=>key,getState_Value:()=>value,getState_ValueVisible:()=>true,getState_Y:()=>30
+    });
+    f.eda.sch_Primitive={getPrimitivesBBox:([id])=>id==='r'?{minY:15,maxY:30.5}:{minY:30,maxY:38}};
+    f.eda.sch_PrimitiveAttribute={
+        getAll:()=>[attr('ref','r','Designator','R7'),attr('a','rail','Name','VCC'),attr('b','w','Name','N17')],
+        modify:(id,props)=>changes.push([id,props])
+    };
+    await f.run();
+    assert.deepEqual(changes,[['ref',{y:33}],['a',{value:'VCC',valueVisible:false}]]);
+});
+
+test('当前计划缺功能框时零写入',async()=>{
+    const f=fixture();
+    f.args.action.plan.schema=3;
+    await assert.rejects(f.run(),/功能框/);
+    assert.deepEqual(f.log,['ready']);
+});
+
+function junctionFixture(badNet=false) {
+    const f=fixture(), calls=[], p=f.args.action.plan;
+    p.schema=4;
+    p.parts[0].device.footprint={uuid:'foot'};
+    p.parts[0].device.symbol.name='res';
+    f.eda.lib_Device.get=()=>({name:'1k device',subPartNames:['res.1'],
+        association:{symbol:{uuid:'sym',libraryUuid:'lib'},footprint:{uuid:'foot'}},
+        property:{otherProperty:{Value:'1k'}}});
+    p.legend.box=[10,10,440,150];
+    p.appearance={names:[['N17',50,20]],frames:{a:[10,10,100,100]},labels:[]};
+    p.wires=[
+        {net:'N17',line:[50,20,70,20],width:3},
+        {net:'N17',line:[70,20,90,20],width:3},
+        {net:'N17',line:[70,20,70,40],width:1},
+    ];
+    f.eda.sch_PrimitiveWire={
+        create:(line,net,color,width)=>{
+            calls.push({line,net,width});
+            return {getState_PrimitiveId:()=> 'w'};
+        },
+        getAll:()=>[{
+            getState_Line:()=>p.wires.flatMap(w=>w.line),
+            getState_Net:()=>badNet?'BAD':'N17',
+            getState_PrimitiveId:()=> 'w'
+        }]
+    };
+    f.eda.sch_PrimitiveAttribute={getAll:()=>[]};
+    return {...f,calls};
+}
+
+test('同网等宽合并，细支路继承网络，所有端点回读通过才保存',async()=>{
+    const f=junctionFixture();
+    await f.run();
+    assert.deepEqual(f.calls.map(c=>[c.line.length,c.net,c.width]),[[2,'N17',3],[1,undefined,1]]);
+    assert.ok(f.log.includes('save'));
+});
+test('合并后网名不符时在保存前停止',async()=>{
+    const f=junctionFixture(true);
+    await assert.rejects(f.run(),/合并后/);
+    assert.ok(!f.log.includes('save'));
+});
