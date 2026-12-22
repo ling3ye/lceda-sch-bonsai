@@ -20,7 +20,7 @@ class StartupTests(unittest.TestCase):
         self.addCleanup(cli.stop)
 
     def test_missing(self):
-        with patch.object(eda, "CLI", "/missing/sch-beauty/cli"), patch.object(eda, "_execute") as run:
+        with patch.object(eda, "CLI", "/missing/lceda-sch-bonsai/cli"), patch.object(eda, "_execute") as run:
             with self.assertRaisesRegex(ValueError, "未找到"):
                 eda.preflight()
             run.assert_not_called()

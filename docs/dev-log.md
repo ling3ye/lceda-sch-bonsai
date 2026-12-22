@@ -294,3 +294,19 @@ Move14A 暴露末条记录缺分隔符和原采集器未读取 netport 脚的问
 已验证：当前 HEAD 无 `version` 字段时 dry-run 正确跳过；`python3 -m unittest discover -s tests` 185 项通过。
 
 注意：钩子文件在仓库内跟踪，但 `.git/hooks/` 下的软链接是本机状态，换机器或重新 clone 后需重跑一次安装命令。
+
+## 2026-12-22 技能改名 lceda-sch-bonsai
+
+v1.1.0 发布前改名，用于参加[嘉立创 EDA AI 驱动硬件开发工具生态热身赛](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)。前缀 `lceda-` 关联嘉立创 EDA CLI（官方域名 lceda.cn），后缀 `sch-bonsai` 取盆栽修剪造型之意：只改表达、不改连接。候选名经 GitHub 仓库搜索逐一核验，`sch-bonsai` 零命中（含模糊匹配）。
+
+| 文件 | 改动点 |
+|---|---|
+| `SKILL.md` | frontmatter `name` 与一级标题改为 lceda-sch-bonsai |
+| `README.md` | 一级标题、安装示例 zip 名改为新名；「现状」注明原名与改名日期 |
+| `LICENSE` | 版权行改为 lceda-sch-bonsai contributors |
+| `scripts/bump_version.py` | TITLE 正则匹配新名标题 |
+| `scripts/provision.js` | 新建隔离测试工程的描述字符串改为新名 |
+| `tests/test_eda.py` | 缺失 CLI 的 mock 路径改为新名 |
+| `evals/reading.md`、`evals/stage2.md` | 试用与复现提示词的 `$sch-beauty` 调用改为 `$lceda-sch-bonsai` |
+
+保留不改：本日志与 `docs/agent-iterations.md` 的历史记录、各阶段验收中的既成事实；`SchBeauty-Stage4-` 隔离测试工程命名空间（`build.py`、`eda.py`、`probe_ports.py` 守卫与本机真实验收工程绑定，改动会破坏验收复现）。本机目录与宿主技能软链接同步改名。版本号保持 1.1.0，本次提交用 `SKIP_VERSION_BUMP=1` 跳过自动递增。

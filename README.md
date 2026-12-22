@@ -1,4 +1,4 @@
-# sch-beauty v1.1.0
+# lceda-sch-bonsai v1.1.0
 
 支持[指定页只读采集、快照比较与器件孤岛检查](references/snapshots.md)，也支持离线讲解电路、按功能分组和在当前工程纠正归属。可直接[复制试用](evals/reading.md)。
 
@@ -38,7 +38,7 @@ python3 scripts/schematic.py verify evals/drawing/eight-widths.json evals/drawin
 
 ## 现状
 
-当前版本 **v1.1.0**（2026-12-22）。2026-12-16 立项。第 01～14 轮均有受限实现。第 14 轮的真实迁移仅限新建的固定指示模块测试工程。
+当前版本 **v1.1.0**（2026-12-22）。2026-12-16 立项。原名 sch-beauty，2026-12-22 为参加嘉立创 EDA AI 驱动硬件开发工具生态热身赛改为现名，开发记录与历史验收中的旧称保留。第 01～14 轮均有受限实现。第 14 轮的真实迁移仅限新建的固定指示模块测试工程。
 
 | 部分 | 状态 |
 |---|---|
@@ -72,7 +72,7 @@ docs/               开发记录
 
 ```bash
 # 解压到宿主技能目录，已有同名版本时先另存，确保目标目录中没有旧版
-unzip -n sch-beauty-1.0.2.zip -d ~/.workbuddy/skills
+unzip -n lceda-sch-bonsai-1.1.0.zip -d ~/.workbuddy/skills
 ```
 
 源码仓库中每次 `git commit` 自动递增版本号（patch 位）。克隆或换机器后在仓库根目录装一次钩子：

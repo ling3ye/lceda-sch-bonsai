@@ -3,7 +3,7 @@ if (a.op==='roots') return await eda.sys_FileSystem.getProjectsPaths();
 if (a.op==='create') {
     if (await eda.dmt_Project.getCurrentProjectInfo()) throw Error('需要无工程后台会话');
     const roots=await eda.sys_FileSystem.getProjectsPaths();
-    const project=await eda.dmt_Project.createProject(a.name,a.name,undefined,undefined,'sch-beauty isolated test',undefined,'eprj3');
+    const project=await eda.dmt_Project.createProject(a.name,a.name,undefined,undefined,'lceda-sch-bonsai isolated test',undefined,'eprj3');
     if (!project) throw Error('新建失败');return {project,roots};
 }
 if (a.op==='probe') return {project:(await eda.dmt_Project.getCurrentProjectInfo())?.uuid, pages:await eda.dmt_Schematic.getAllSchematicPagesInfo()};

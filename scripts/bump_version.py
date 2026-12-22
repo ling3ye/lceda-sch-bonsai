@@ -29,7 +29,7 @@ SKILL = ROOT / "SKILL.md"
 README = ROOT / "README.md"
 
 VERSION_LINE = re.compile(r'(?m)^version:[ \t]*"?(\d+(?:\.\d+)*)"?[ \t]*$')
-TITLE = re.compile(r"(#\s*sch-beauty\s+v)(\d+(?:\.\d+)*)")
+TITLE = re.compile(r"(#\s*lceda-sch-bonsai\s+v)(\d+(?:\.\d+)*)")
 CURRENT = re.compile(r"(当前版本\s*\*\*v)(\d+(?:\.\d+)*)(\*\*（)(\d{4}-\d{2}-\d{2})(）)")
 
 
