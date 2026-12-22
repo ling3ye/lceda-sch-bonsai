@@ -1,4 +1,4 @@
-# lceda-sch-bonsai v1.1.0
+# lceda-sch-bonsai v1.1.1
 
 [中文](README.md) | **English**
 
@@ -50,7 +50,7 @@ Previews go to a fresh directory; open `preview.svg` inside it. The last command
 
 ## Status
 
-Current version **v1.1.0** (2026-12-22). Project started 2026-12-16. Originally named sch-beauty; renamed on 2026-12-22 for the JLCEDA EDA AI ecosystem warm-up contest — the old name is preserved in development records and historical acceptance notes. Rounds 01–14 each delivered a scoped implementation. The real migration in round 14 is limited to a newly created fixed-indicator test project.
+Current version **v1.1.1** (2026-12-22). Project started 2026-12-16. Originally named sch-beauty; renamed on 2026-12-22 for the JLCEDA EDA AI ecosystem warm-up contest — the old name is preserved in development records and historical acceptance notes. Rounds 01–14 each delivered a scoped implementation. The real migration in round 14 is limited to a newly created fixed-indicator test project.
 
 | Area | Status |
 |---|---|
@@ -85,7 +85,7 @@ By default the [edit session is selected](references/drawing.md#编辑会话) by
 ```bash
 # Unzip into the host skill directory; save any existing version aside first,
 # and make sure no old version remains in the target directory
-unzip -n lceda-sch-bonsai-1.1.0.zip -d ~/.workbuddy/skills
+unzip -n lceda-sch-bonsai-1.1.1.zip -d ~/.workbuddy/skills
 ```
 
 In the source repository every `git commit` auto-increments the patch version. After cloning or switching machines, install the hook once at the repo root:

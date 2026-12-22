@@ -12,7 +12,8 @@
 - 每次提交把 patch 位加一；不足三位的补 0，所以 ``1.0`` → ``1.0.1``。
 - 工作区版本号与 HEAD 不一致时视为手动改版，保留手动值，不自动递增。
 - 合并、变基、首次提交，或设置环境变量 ``SKIP_VERSION_BUMP=1`` 时跳过。
-- 只更新 ``SKILL.md`` 与 ``README.md`` 里的版本展示，不改其他内容。
+- 只更新 ``SKILL.md``、``README.md`` 与 ``README.en.md`` 里的版本展示
+  （标题、当前版本行、安装命令中的 zip 文件名），不改其他内容。
 """
 
 from __future__ import annotations
@@ -27,10 +28,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "SKILL.md"
 README = ROOT / "README.md"
+README_EN = ROOT / "README.en.md"
 
 VERSION_LINE = re.compile(r'(?m)^version:[ \t]*"?(\d+(?:\.\d+)*)"?[ \t]*$')
 TITLE = re.compile(r"(#\s*lceda-sch-bonsai\s+v)(\d+(?:\.\d+)*)")
 CURRENT = re.compile(r"(当前版本\s*\*\*v)(\d+(?:\.\d+)*)(\*\*（)(\d{4}-\d{2}-\d{2})(）)")
+CURRENT_EN = re.compile(
+    r"(Current version\s*\*\*v)(\d+(?:\.\d+)*)(\*\* \()(\d{4}-\d{2}-\d{2})(\))"
+)
+ZIP = re.compile(r"(lceda-sch-bonsai-)(\d+(?:\.\d+)*)(\.zip)")
 
 
 def git(*args: str) -> str | None:
@@ -106,10 +112,7 @@ def main() -> int:
 
     skill_text = VERSION_LINE.sub(f'version: "{new_version}"', work_text, count=1)
     skill_text = TITLE.sub(rf"\g<1>{new_version}", skill_text)
-
-    readme_text = README.read_text(encoding="utf-8") if README.exists() else ""
-    new_readme = TITLE.sub(rf"\g<1>{new_version}", readme_text)
-    new_readme = CURRENT.sub(rf"\g<1>{new_version}\g<3>{today}\g<5>", new_readme)
+    skill_text = ZIP.sub(rf"\g<1>{new_version}\g<3>", skill_text)
 
     print(f"[bump_version] v{work_version} → v{new_version}（{today}）")
     if dry_run:
@@ -117,10 +120,18 @@ def main() -> int:
         return 0
 
     SKILL.write_text(skill_text, encoding="utf-8")
-    if README.exists():
-        README.write_text(new_readme, encoding="utf-8")
-    git("add", "SKILL.md", "README.md")
-    print("[bump_version] 已写入并加入本次提交")
+    changed = ["SKILL.md"]
+    for path, current in ((README, CURRENT), (README_EN, CURRENT_EN)):
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        text = TITLE.sub(rf"\g<1>{new_version}", text)
+        text = current.sub(rf"\g<1>{new_version}\g<3>{today}\g<5>", text)
+        text = ZIP.sub(rf"\g<1>{new_version}\g<3>", text)
+        path.write_text(text, encoding="utf-8")
+        changed.append(path.name)
+    git("add", *changed)
+    print("[bump_version] 已写入并加入本次提交：" + "、".join(changed))
     return 0
 
 
