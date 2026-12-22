@@ -10,13 +10,7 @@ All CLI calls go through the adapter `scripts/eda.py`. New schematics are drawn 
 
 > Most reference documents and acceptance records linked below are written in Chinese.
 
-## Contest
-
-This project participates in the [JLCEDA EDA AI-Driven Hardware Development Tool Ecosystem Warm-up Contest](https://oshwhub.com/activities/ai-hardware-tool-ecosystem). The required contest hashtag is kept verbatim as mandated:
-
 #嘉立创EDA AI生态热身赛
-
-The demo video's published topic and description contain the same hashtag; see the [video release notes](docs/video-release.md) (Chinese).
 
 ## Power schematic from pin-by-pin connections
 
@@ -50,7 +44,7 @@ Previews go to a fresh directory; open `preview.svg` inside it. The last command
 
 ## Status
 
-Current version **v1.1.1** (2026-12-22). Project started 2026-12-16. Originally named sch-beauty; renamed on 2026-12-22 for the JLCEDA EDA AI ecosystem warm-up contest — the old name is preserved in development records and historical acceptance notes. Rounds 01–14 each delivered a scoped implementation. The real migration in round 14 is limited to a newly created fixed-indicator test project.
+Current version **v1.1.1** (2026-12-22). Project started 2026-12-16. Originally named sch-beauty; renamed on 2026-12-22 — the old name is preserved in development records and historical acceptance notes. Rounds 01–14 each delivered a scoped implementation. The real migration in round 14 is limited to a newly created fixed-indicator test project.
 
 | Area | Status |
 |---|---|
