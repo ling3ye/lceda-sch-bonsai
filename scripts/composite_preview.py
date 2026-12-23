@@ -37,18 +37,28 @@ def svg(p):
         else:
             path(f"M{x},{825 - y}v-10m-6,0h12")
             text(x - len(n) * 2, y + 13, n, 7)
+    for port in p.get("ports", []):
+        x, y = port["at"]
+        sign = -1 if port["direction"] == "IN" else 1
+        path(f"M{x},{825-y}h{10*sign}l{6*sign},-5h{19*sign}l{5*sign},5l{-5*sign},5h{-19*sign}Z", "#17665D")
     for part in p["parts"]:
         l, b, r, t = part["body"]
         x, y = part["at"]
         role = part["role"]
-        if role in ("ic", "connector"):
+        if role == "testpoint":
+            (u, v), = part["pins"].values()
+            path(f"M{u},{825 - v}H{l} M{l},{825 - v}a2,2 0 1,0 4,0a2,2 0 1,0 -4,0")
+        elif role == "switch":
+            (u, v), (w, _) = sorted(part["pins"].values())
+            path(f"M{u},{825 - v}H{x-12}l23,-7 M{x+12},{825-v}H{w}")
+        elif role in ("ic", "connector", "crystal"):
             path(f"M{l},{825 - t}H{r}V{825 - b}H{l}Z")
             for pin in part["geometry"]["pins"]:
                 num = pin["pinNumber"]
                 u, v = part["pins"][num]
                 side = 1 if u > x else -1
-                if u == x:
-                    path(f"M{u},{825 - v}V{825 - t}")
+                if pin.get("side") in ("top", "bottom"):
+                    path(f"M{u},{825 - v}V{825 - (t if v > y else b)}")
                     continue
                 path(f"M{u},{825 - v}H{r if side == 1 else l}")
                 label = num + "  " + pin["pinName"] if role == "ic" else num
@@ -73,6 +83,10 @@ def svg(p):
                     path(f"M{u},{825 - v}L{max(l, min(r, u))},{825 - max(b, min(t, v))}")
         for pos, s in zip(part["attrs"], (part["ref"], part["value"])):
             text(*pos, s)
+    for part in p["parts"]:
+        for number in part.get("noConnect", []):
+            x, y = part["pins"][number]
+            path(f"M{x-3},{822-y}l6,6m0,-6l-6,6", "#306CA3")
     if legend:
         for x, y, w, h in legend["bars"]:
             path(f"M{x} {825 - y + h / 2}h{w}", "#17665D", h + 1)

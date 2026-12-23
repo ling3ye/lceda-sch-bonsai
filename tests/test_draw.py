@@ -5,7 +5,8 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from draw import plan
 from groups import read
-ROOT=Path(__file__).resolve().parents[1]
+from plan_cases import setUpModule, tearDownModule
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class Draw(unittest.TestCase):

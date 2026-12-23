@@ -30,7 +30,7 @@ SKILL = ROOT / "SKILL.md"
 README = ROOT / "README.md"
 README_EN = ROOT / "README.en.md"
 
-VERSION_LINE = re.compile(r'(?m)^version:[ \t]*"?(\d+(?:\.\d+)*)"?[ \t]*$')
+VERSION_LINE = re.compile(r'(?m)^[ \t]*version:[ \t]*"?(\d+(?:\.\d+)*)"?[ \t]*$')
 TITLE = re.compile(r"(#\s*lceda-sch-bonsai\s+v)(\d+(?:\.\d+)*)")
 CURRENT = re.compile(r"(当前版本\s*\*\*v)(\d+(?:\.\d+)*)(\*\*（)(\d{4}-\d{2}-\d{2})(）)")
 CURRENT_EN = re.compile(
@@ -110,7 +110,7 @@ def main() -> int:
     new_version = bump(work_version)
     today = date.today().isoformat()
 
-    skill_text = VERSION_LINE.sub(f'version: "{new_version}"', work_text, count=1)
+    skill_text = VERSION_LINE.sub(f'  version: "{new_version}"', work_text, count=1)
     skill_text = TITLE.sub(rf"\g<1>{new_version}", skill_text)
     skill_text = ZIP.sub(rf"\g<1>{new_version}\g<3>", skill_text)
 

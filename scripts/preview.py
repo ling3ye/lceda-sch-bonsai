@@ -4,6 +4,14 @@ from html import escape
 
 
 def svg(plan):
+    if plan.get("schema") == 5:
+        height = 845 * len(plan["pages"])
+        rows = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 {height}" width="2340" height="{height*2}">',
+                '<rect width="100%" height="100%" fill="#dce6eb"/>']
+        for i, page in enumerate(plan["pages"]):
+            rows.append(svg(page).replace('width="2340" height="1650"',
+                                           f'y="{845*i}" width="1170" height="825"', 1))
+        return "\n".join(rows + ["</svg>"])
     if plan.get("schema")==4:
         from composite_preview import svg as render
         return render(plan)

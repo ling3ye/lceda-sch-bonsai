@@ -1,4 +1,4 @@
-"""六种组合原语。布局坐标采用 EDA 的 Y 向上坐标，所有接线从实际脚端出发。"""
+"""组合原语。布局坐标采用 EDA 的 Y 向上坐标，所有接线从实际脚端出发。"""
 
 from itertools import groupby
 from math import floor, ceil
@@ -44,10 +44,13 @@ def attributes(role, at, body, rotation):
 
 class Scene:
     def __init__(self, spec, library):
+        import guard
+        guard.require_inputs(spec, library, "preview", "build", "verify", "sheet-check")
         self.spec, self.library = spec, library
         self.nets = endpoints(spec)
         self.gnd = spec["ground"]
         self.power = set(spec["power"])
+        self.rails = set(self.power)
         self.wires = []
         self.parts = {}
         self.flags = []
@@ -60,7 +63,7 @@ class Scene:
     def frame(self, name, box, title):
         self.panel = name
         self.frames[name] = box
-        self.note(box[0] + 14, box[3] - 10, f"{len(self.frames):02}    {title}", 12, INK)
+        self.note(box[0] + 14, box[3] - 10, f"{len(self.frames) - int('heading' in self.frames):02}    {title}", 12, INK)
 
     def note(self, x, y, text, h=9, color=TEAL):
         self.notes.append([x, y, text, h, color])
@@ -81,13 +84,15 @@ class Scene:
         b = g["bodyBBox"]
         corners = [absolute(b[i + "X"], -b[j + "Y"]) for i in ("min", "max") for j in ("min", "max")]
         body = [f(p[k] for p in corners) for f in (min, max) for k in (0, 1)]
+        from topology import layout_role
+        role = item["kind"] if self.spec.get("layout") == "columns-v1" else layout_role(item, m)
         self.parts[r] = dict(
             ref=r,
-            role=item["kind"],
+            role=role,
             value=item["value"],
             device=m["device"],
             geometry=g,
-            attrs=attributes(item["kind"], [x, y], body, rotation),
+            attrs=attributes(role, [x, y], body, rotation),
             pins=pins,
             at=[x, y],
             rotation=rotation,
@@ -115,7 +120,7 @@ class Scene:
         return pts[a["pinNumber"]], pts[b["pinNumber"]]
 
     def wire(self, n, *pts, role=None, label=None):
-        role = role or ("ground" if n == self.gnd else "power" if n in self.power else "signal")
+        role = role or ("ground" if n == self.gnd else "power" if n in self.rails else "signal")
         self.wires.append(
             dict(
                 net=n,
@@ -177,26 +182,50 @@ class Scene:
     def fanout(self, r, x, y):
         pins = self.place(r, x, y)
         supplies = []
-        for number, pt in pins.items():
+        item = self.parts[r]
+        vertical = {"top": [], "bottom": []}
+        for pin in item["geometry"]["pins"]:
+            number = pin["pinNumber"]
+            pt = pins[number]
+            if r + "." + number not in self.nets:
+                continue
             n = self.nets[r + "." + number]
             a, b = pt
-            if a == x and b > y and n == self.gnd:
-                self.wire(n, pt, [a, b + 12], [a + 65, b + 12])
-                self.flag(n, a + 65, b + 12)
+            side = pin.get("side", "right" if a > x else "left")
+            if side in vertical:
+                vertical[side].append((a, b, n, number))
                 continue
-            require(a != x, "仅支持双侧扇出及顶部接地焊盘")
-            sign = 1 if a > x else -1
+            require(side in ("left", "right"), "缺芯片脚引出方向 " + r + "." + number)
+            sign = 1 if side == "right" else -1
             if n in self.power or n == self.gnd:
                 supplies.append((sign, n, b, a))
                 continue
-            end = [a + sign * 76, b]
+            span = 76 if self.spec.get("layout") == "columns-v1" else 48
+            end = [a + sign * span, b]
             self.wire(
                 n,
                 pt,
                 end,
-                role=self.pin_roles.get(r + "." + number, "signal"),
+                role=self.pin_roles.get(r + "." + number),
                 label=[min(a, end[0]) + (0 if sign < 0 else 5), b],
             )
+        # Route outer pins first so a horizontal label never crosses the next stub.
+        for side, entries in vertical.items():
+            if not entries:
+                continue
+            top = side == "top"
+            edge = (max if top else min)(b for _, b, _, _ in entries)
+            outside = max(a for a, _, _, _ in entries)
+            for i, (a, b, n, number) in enumerate(sorted(entries, reverse=True)):
+                lane = edge + (1 if top else -1) * (12 + i * 12)
+                if len(entries) == 1 and n == self.gnd and top:
+                    self.wire(n, [a, b], [a, lane], [a + 65, lane])
+                    self.flag(n, a + 65, lane)
+                else:
+                    self.wire(n, [a, b], [a, lane], [outside + 80, lane],
+                              role=self.pin_roles.get(r + "." + number), label=[outside + 5, lane])
+            if top and (len(entries) > 1 or entries[0][2] != self.gnd):
+                item["attrs"] = [[item["body"][0], lane + 23], [item["body"][0], lane + 12]]
         # Adjacent supply pins share a vertical local rail. Stagger nearby flags.
         last = {}
         for (sign, n), items in groupby(
@@ -208,6 +237,17 @@ class Scene:
                     batches.append([])
                 batches[-1].append([a, b])
             for batch in batches:
+                # An upward power glyph occupies 20 units above its tap. A
+                # neighbouring ground rail extends past it. Use a named stub
+                # with the original power width rather than intersecting ink.
+                if (self.spec.get("layout") != "columns-v1" and n != self.gnd
+                        and any(side == sign and net == self.gnd
+                                and 0 < z - batch[-1][1] <= 20 + (self.levels.get("ground") or 1) / 2
+                                for side, net, z, _ in supplies)):
+                    for a, b in batch:
+                        end = a + sign * 48
+                        self.wire(n, [a, b], [end, b], label=[min(a, end) + 3, b])
+                    continue
                 outer = n == self.gnd or any(abs(batch[0][1] - z) < 26 for z in last.get(sign, []))
                 lane = batch[0][0] + sign * (132 if outer else 99)
                 if not outer:

@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 from xml.etree import ElementTree
 
+from plan_cases import setUpModule, tearDownModule
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 

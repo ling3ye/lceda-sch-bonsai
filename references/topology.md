@@ -1,58 +1,74 @@
-# 从逐脚连接生成单页电源图
+# 按连接画单页或多页原理图
 
-把[设计表](../evals/drawing/axp2101.json)和[库几何](../evals/drawing/axp-library.json)分开。小模型只整理连接证据、位号、器件映射和已知用途。禁止让模型填坐标、复制导线路径、凭通道号推脚号或交换库脚名。示例为排版夹具，参数不用于选型。
+从项目资料和库脚位开始。不要按芯片型号选择模板，不要从 evals 复制接法、料号、数值或坐标。缺少必要的电气事实时只补查相关资料。已知连接和库时直接识别，换芯片沿用同一套步骤。
 
-## 最短路径
+## 小模型执行顺序
 
-启动检查通过后，从技能根目录执行以下离线命令。
-
-```sh
-python3 scripts/schematic.py recognize evals/drawing/axp2101.json evals/drawing/axp-library.json
-python3 scripts/schematic.py preview evals/drawing/axp2101.json evals/drawing/axp-library.json --out out/pmic-demo
-python3 scripts/schematic.py verify evals/drawing/axp2101.json evals/drawing/axp-library.json --after evals/drawing/axp-readback.json
-```
-
-1. 看 `pending` 和 `pending_reasons`。缺电容归属只查共网的那几脚。缺开关支路只查该脚、电感、输出去耦和取样路径。找不到证据时保留待定。只做识别时可停在这里。
-2. 看 `groups` 的成员、引脚、依据、各行的器件及 `cross_nets`。一颗芯片只有一个实体。多路功能引用同一芯片的不同脚。同构电路共框对齐，保留每行实际值和支路差异。
-3. 设计确认后运行 `preview`。核对 `plan.json` 中的逐脚表、功能分组、反馈标注和 `preview.svg`。宽度未定只允许预览。最后的 `verify` 命令只验证示例回读，不能拿它验收其他图。
-
-## 逐脚表
-
-| 字段 | 如何填写 |
-|---|---|
-| schema、project、confirmed | 使用 `topology-v1`、设计名、是否有明确的设计确认。预览与新绘需要布尔值 true |
-| parts | 每个位号提供 kind、library、value。kind 使用 ic、inductor、capacitor、resistor、led、connector。阻容标称值与库 Value 一致 |
-| nets | 每网列出全部 `位号.脚号`，每脚恰好一次。当前新绘要求全接通且每网至少两个端点。悬空、隐藏脚或多单元设计先人工处理 |
-| power、ground | 明确供电网列表与一个地网。禁止仅因共享电源或地就把器件分给某个通道 |
-| interfaces、owners | 按[网络归属](drawing.md#网络归属与命名)声明总线。可另附完整归属；默认用已确认的 nets |
-| decoupling | 多个输入共网时给出去耦位号和所服务的芯片脚，例如 `"C1": "U1.23"`。检查电容确实接在该网和地之间。归属本身需要设计依据 |
-| channels | 仅补充复用或未编号通道。提供 index、switch、input、feedback 和 label。前三个功能脚都用真实脚号，label 必须出现在反馈引脚名中。已有唯一编号三元组无需重填 |
-| widths | 给出 source、version 和 levels。按实际使用的 signal、sense、power、ground、switch、output 指定 1～10 的整数。采样线比输出主干细。见[线宽规则](wire-width.md) |
-
-库映射以 library 为键，包括来源 device 的名称、UUID、libraryUuid、symbol、footprint、otherProperty 以及 geometry 的 uuid、pins、bodyBBox。使用当前客户端读取的数据。引脚坐标和本体边界使用不同的 Y 方向，程序在放置时统一换算。不要手动翻转库数据。
-
-## 六种模板怎样组合
-
-| 模板 | 拓扑证据与画法 |
-|---|---|
-| series 串联 | 沿独立中间网找到限流电阻和 LED 阳极。水平对齐引脚，保留器件偏心与极性。同一原语也放开关电感及串联 RC |
-| rail 挂轨 | 对地电容按供电脚分组。同网相邻列共用实线，异网输出独立。地轨在本地闭合 |
-| divider 分压反馈 | 从输出经上臂到反馈中点，再经下臂到地。两阻竖排。直采和单串阻另走对应路径，0 Ω 仍保留两侧网络 |
-| fanout 芯片扇出 | 按原符号两侧真实脚位引出，同侧标签对齐，相邻同源脚并轨。支持顶部接地焊盘 |
-| array 重复阵列 | 规整编号的 LXn 或 SWn、VINn、FBn 先沿网找电感和输出电容，再验证回采。可带一条独立中间网的串联 RC 对地支路。按通道排序，给分压额外留高 |
-| connector 接口 | 单侧排针放在入口，向内引线，信号保留端点网名，电源地使用符号 |
-
-程序只组合支持的子图。当前页型适合单颗双侧引脚芯片、每通道一个输入去耦和一至两个输出电容、两排辅助电容、至多四个两脚接口和按剩余高度容纳的指示链。容量随真实尺寸和标签长度变化。复杂混合分支、未知接法、跨页端口和拥挤的长标签可能需要拆页或另行设计，不能删器件、缩写网名或降低检查标准来塞进图纸。
-
-## 落图与复核
-
-仅在用户授权新建独立工程后执行。名称和目录必须未使用。
+1. 启动检查后留在项目目录。首次识别前根据项目资料整理[电气依据](electrical.md)。没有依据时只能预览。已有完整 `topology-v1` 和真实库映射时跳到第 3 步。只有明确料号时，使用下列查库入口。客户端可能联网查料，只传料号，不传电路。已有库或用户要求离线时跳过查库。
 
 ```sh
-python3 scripts/schematic.py build DESIGN.json LIB.json --name SchBeauty-Stage4-MyPMIC --journal out/pmic-run
-python3 scripts/schematic.py verify DESIGN.json LIB.json --after out/pmic-run/reopened.json
+SCH="$SKILL_DIR/scripts/schematic.py"
+python3 "$SCH" library C48914 C4190 C14663 --out .bonsai/source.json
 ```
 
-先核对空白基线、库几何、每个真实脚端和显示等级。写入后逐脚比较 JLCEDA、PADS 与设计表，按 SVG 实际线段核对同网不同宽度，测量文字、符号、功能框与图例。关闭重开后再验一次，查看 final.png 和 result.json 的 reopened 字段。仅有 after.json 或 preview.svg 不算通过。失败保留 incomplete.json 和现场，禁止向原工程追加或重试。
+输出包含器件、封装、参数和脚号到脚名的映射。若返回 `selection_required`，还没写文件。按资料选定符号，用返回的 `料号@uuid` 替换有歧义的参数，再查完整清单。库文件仍以料号为键。缺依据时不要任选第一项。
 
-通过表示此设计的连接与已实现的外观检查一致。电源选型、反馈阻值、轨电压与电流上限、PCB 线宽、DRC 和实物性能仍需独立验证。
+2. 在项目中写 `.bonsai/pins.json`。每件只写一次，pins 的键为库脚号，值为实际网名。资料确认的芯片或接口不接脚写 JSON null，仍需列出脚号。阻容默认取库 Value，其他默认取器件名称，必要时提供简短的显示值。顶层包含 project、power、ground、parts，按需列出其他字段。以下是一个器件条目。
+
+```json
+"R7": {"kind":"resistor","library":"C4190","pins":{"1":"VCC","2":"MEM_SDA"}}
+```
+
+```sh
+python3 "$SCH" prepare .bonsai/pins.json .bonsai/source.json --out .bonsai/input
+```
+
+3. 保持同一份设计和库文件。下列命令在对话项目目录执行。若有待定分组，先执行 `python3 "$SCH" recognize "$SPEC" "$LIB" --summary` 查看 pending_reasons。按资料核对引脚、极性、参数、装配状态和网络归属。最多一次输入补正，不删件。无需修改 confirmed。
+
+```sh
+SCH="$SKILL_DIR/scripts/schematic.py"
+SPEC=.bonsai/input/design.json
+LIB=.bonsai/input/library.json
+```
+
+4. 同一工作区复用时先用 `status SPEC LIB`。若 nextAction 为 new-design，finished 属于历史轮次，按[新轮次规则](limits.md)使用 auto。多功能设计先按[分页规则](paging.md)用 sheet-check 核对页序、功能归属、跨页方向和空间。已授权新绘且未预览，直接用以下命令。缺电气要求、分段线宽或存在未核实项时不创建工程。文件名默认取项目目录名，可传 `--name`。
+
+```sh
+python3 "$SCH" auto "$SPEC" "$LIB"
+```
+
+5. 分步方式仅在需要单独预览时使用。只要求预览则只执行第一条。已有通过的预览并获新建授权时只执行第二条。若 nextAction 为 build，auto 也能复用已通过的预览。不得改程序报告。指定 --name 时两步须相同。
+
+```sh
+python3 "$SCH" preview "$SPEC" "$LIB" --out .bonsai/preview
+python3 "$SCH" build "$SPEC" "$LIB" --project-dir "$PROJECT_DIR" --journal .bonsai/build
+```
+
+按[审查流程](panel.md)核对重开结果和 final.png。
+
+## 项目输入
+
+| 字段 | 内容 |
+|---|---|
+| project、power、ground | 项目名、主供电网数组、唯一地网。rails 可另列其他已确认电源网，例如独立的上拉电源或中间电源 |
+| parts | 位号对应 kind、library、可选 value。支持 ic、connector、crystal、testpoint、switch、resistor、capacitor、inductor、led |
+| pins 或 nets | prepare 输入在每件内写 pins，省略顶层 schema、nets。直接使用 topology-v1 则填顶层 nets，每网列出全部 位号.脚号，并给出每件 value |
+| sheets、portSources | 见[功能分页](paging.md)。一次提交完整设计，页名与关键器件表达功能意图，跨页信号注明驱动端或双向 |
+| noConnect | 直接输入 topology-v1 时用端点数组列出有意不接脚。prepare 从 null 自动生成。独立需求须有同样的清单 |
+| interfaces、owners | 按[网络归属](drawing.md#网络归属与命名)声明总线。可另附完整归属，默认核对设计表中的 nets |
+| decoupling | 共网电容需提供有依据的归属，例如 `{"C1":"U2.8"}`。程序复核此脚与电容的实际网络 |
+| channels | 可选功能绑定。每项给 index、switch、input、feedback、label。示例 `{"index":1,"switch":"U2.3","input":"U2.6","feedback":"U2.4","label":"SENSE"}`。label 必须是实际反馈脚名或斜杠分隔的一项 |
+| requirements | 可选输入自检，不能代替外部依据。parts 和 testpoints 分别是必需位号与测量网数组，dnp 是准确的空贴位号清单，connections 指定端点到网名，values 指定位号到参数。请从项目要求独立整理，不能从设计反抄来证明设计正确 |
+| widths | source、version 和 levels。按用到的 signal、sense、power、ground、switch、output 指定 1～10 的整数。采样线细于输出主干。缺等级只能预览。见[线宽规则](wire-width.md) |
+
+旧输入若有 profile，先把原设计的供电、通道和验收要求分别记录在 rails、channels、requirements 中，再移除 profile。历史双栏排版标识只用于复核旧图。新任务不填版式、引脚坐标、方向或导线路径。
+
+## 怎样分组和排版
+
+- 芯片按真实库引脚方向扇出。芯片实体只放一次，多条支路可引用同一芯片。共用一条信号的多个引脚可以共用一个偏置电阻。
+- 按键支持两脚开关直接接控制脚与地，或控制脚对地电容、经电阻至独立中点再接开关到地。偏置电阻连接信号与电源或地。支持只有连接器端点的信号，如 USB-C 的两条 CC 下拉。连接器供电脚的电容用 decoupling 明确归属。电源间电阻保留两侧独立网名，显式 dnp 为 true 时保留 PCB 焊位并从 BOM 排除。
+- 信号间的单个电阻或电容要求两侧均有芯片或接口端点。LED 需 A/C 极性、阳极与限流电阻的独立中点。对地电容按端点归属排列。
+- 唯一的 SW 或 LX、VIN、FB 同编号组合可自动识别，也可均不带编号。其他脚名及复用功能按资料填写 channels。必须验证电感、输入去耦、输出电容、直采或串阻或分压取样的真实路径。可带独立 RC 吸收支路。详见[反馈标注](feedback.md)。
+- 单脚测试点不参与支路度数判断。接口按真实脚序逐脚引出。按芯片外形、脚位、标签宽度和支路数量计算区块，在 A4 上避开图签与图例，重复支路换行、测试点和接口按实测外形换列，必要时把余下接口放入较短的续表。粗线按半线宽留白，文字可移至线端外，回读同时核对文字和宿主导线锚点。预检复核端点覆盖、实线、文字、间距与线宽。
+
+要求单单元符号、全图每网至少两个端点。引脚必须接入网络或明确标记 NC。两端器件需水平引脚轴，接口及测试点需左右出脚。不同原理图之间跨域、任意模拟网络、多单元、复杂开关或空间不足时保留待定证据，不删件。核对通过说明设计与图纸一致，器件选型和实物性能需另行验证。

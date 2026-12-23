@@ -1,20 +1,32 @@
-// Appended to layout.js; only a fresh, single-page isolated project is accepted.
-if (pages.length!==1 || pages[0]!==target.page ||
+// The adapter binds the complete sheet list to a reviewed, newly created project.
+const expectedPages=action.pages || [target.page];
+if (!expectedPages.includes(target.page) || pages.length!==expectedPages.length ||
+    !expectedPages.every(id=>pages.includes(id)) ||
     Object.values(objects).some(r=>!(r.ComponentType==='sheet' ||
       (r.kind==='Attribute' && objects[(r.ParentPrimitiveId||'').split('-')[0]]?.ComponentType==='sheet'))))
     throw Error('新绘需要空白单页');
 if (JSON.stringify(objects)!==JSON.stringify(baseline)) throw Error('基线过期');
-const p=action.plan, created=[], upperLabels=new Map();
+const p=typeof action.plan==="string" ? JSON.parse(action.plan) : action.plan, created=[], upperLabels=new Map();
 if (!p.migrationFixture && (p.legend?.bars?.length!==10 || p.legend?.texts?.length!==24 ||
     p.wires.some(w=>!Number.isInteger(w.width)||w.width<1||w.width>10)))
     throw Error('缺完整线宽等级或图例');
 if (p.schema===3 && (!p.appearance?.frame || !p.appearance?.labels?.length || !p.legend?.box))
     throw Error('缺功能框或标题');
 // Validate every source library mapping before any mutation.
+const sources = new Map();
 for (const item of p.parts) {
-    const d=await eda.lib_Device.get(item.device.uuid,item.device.libraryUuid);
-    const sym=d?.association?.symbol;
-    const g=sym && await eda.lib_Symbol.getGeometry(sym.uuid,sym.libraryUuid);
+    const key=JSON.stringify([item.device.libraryUuid,item.device.uuid]);
+    if (!sources.has(key)) {
+        const d=await eda.lib_Device.get(item.device.uuid,item.device.libraryUuid);
+        const sym=d?.association?.symbol;
+        const g=sym && await eda.lib_Symbol.getGeometry(sym.uuid,sym.libraryUuid);
+        sources.set(key,{d,sym,g});
+    }
+    const {d,sym,g}=sources.get(key);
+    const expected=item.device.otherProperty || {};
+    if (expected['Supplier Part'] && expected['Supplier Part']!==d?.property?.otherProperty?.['Supplier Part'] ||
+        item.role==='inductor' && expected.Value && expected.Value!==d?.property?.otherProperty?.Value)
+        throw Error('器件料号或参数与复核依据不符 '+item.ref);
     if (p.schema===4 && (d?.association?.footprint?.uuid!==item.device.footprint.uuid ||
         d?.subPartNames?.length!==1 || d.subPartNames[0]!==item.device.symbol.name+'.1' ||
         (['resistor','capacitor'].includes(item.role) && d.property?.otherProperty?.Value!==item.value)))
@@ -27,6 +39,7 @@ for (const item of p.parts) {
     await guard();
     const part=(await eda.sch_PrimitiveComponent.create(item.device,...item.at,undefined,item.rotation,item.mirror,true,true)).toAsync();
     part.setState_Designator(item.ref);
+    if (item.dnp) part.setState_AddIntoBom(false);
     if (['resistor','capacitor'].includes(item.role))
         part.setState_OtherProperty({...part.getState_OtherProperty(),Value:item.value});
     else part.setState_Name(item.value);
@@ -34,6 +47,13 @@ for (const item of p.parts) {
     const id=part.getState_PrimitiveId();created.push(id);
     upperLabels.set(id,"Designator");
     const pins=await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(id);
+    for (const number of item.noConnect || []) {
+        await guard();
+        const pin=pins.find(q=>q.pinNumber===number);
+        if (!pin) throw Error('NC 脚不存在 '+item.ref+'.'+number);
+        pin.noConnected=true;
+        if (!await pin.done()) throw Error('NC 写入失败 '+item.ref+'.'+number);
+    }
     for (const pin of pins) if (JSON.stringify([pin.x,pin.y])!==JSON.stringify(item.pins[pin.pinNumber]))
         throw Error('锚点差异 '+item.ref+'.'+pin.pinNumber);
 }
@@ -75,15 +95,29 @@ for (const [kind,name,x,y] of p.flags) {
     if (!flag) throw Error('电源地标识失败');created.push(flag.getState_PrimitiveId());
     if (kind==='Power') upperLabels.set(flag.getState_PrimitiveId(),'Name');
 }
+const portIds=new Set();
+for (const {direction,net,at} of p.ports || []) {
+    await guard();
+    const port=await eda.sch_PrimitiveComponent.createNetPort(direction,net,...at,0,false);
+    if (!port) throw Error('跨页端口写入失败 '+net);
+    portIds.add(port.getState_PrimitiveId());
+    created.push(port.getState_PrimitiveId());
+}
 if (p.schema===4) {
     const parts = new Map(p.parts.map((part,i)=>[created[i],part]));
     const nets = new Map();
-    const labels = p.appearance.names.slice();
-    const expectedNodes=new Set(attached);
+    const labels = p.appearance.names.map((pos,i)=>[...(p.appearance.anchors?.[i] || pos),pos]);
+    const expectedNodes=new Set(attached), observed=new Map();
+    if (!(await eda.sch_Document.waitForAllDocsConsistent({timeoutMs:15000}))?.ok)
+        throw Error("导线未就绪");
+    await guard();
     for (const w of await eda.sch_PrimitiveWire.getAll()) {
         const n=w.getState_Net(), line=w.getState_Line();
-        for (let i=0;i<line.length;i+=2)
-            expectedNodes.delete(n+'@'+line[i]+','+line[i+1]);
+        for (let i=0;i<line.length;i+=2) {
+            const key=line[i]+','+line[i+1];
+            observed.set(key,n);
+            expectedNodes.delete(n+'@'+key);
+        }
         const hit=labels.findIndex(([net,x,y])=>{
             if (net!==n) return false;
             for (let i=0;i<line.length;i+=4) {
@@ -91,17 +125,20 @@ if (p.schema===4) {
             }
             return false;
         });
-        const pos=hit>=0 ? labels.splice(hit,1)[0] : null;
+        const pos=hit>=0 ? labels.splice(hit,1)[0][3] : null;
         nets.set(w.getState_PrimitiveId(),{value:n,valueVisible:!!pos,
             ...(pos?{x:pos[1],y:pos[2],fontSize:7,rotation:0}: {})});
     }
-    if (expectedNodes.size) throw Error('合并后线端或网名不符 '+[...expectedNodes].slice(0,4));
+    if (expectedNodes.size) throw Error('合并后线端或网名不符 '+expectedNodes.size+' '+
+        [...expectedNodes].slice(0,6).map(k=>k+'='+observed.get(k.split('@')[1])));
     if(labels.length) throw Error('标签未落线 '+labels[0]);
     for (const attr of await eda.sch_PrimitiveAttribute.getAll()) {
         const host=attr.getState_ParentPrimitiveId(), key=attr.getState_Key();
         const part=parts.get(host);
         let opts;
-        if (nets.has(host) && key==='Name') {
+        if (portIds.has(host) && key==='Name') {
+            opts={valueVisible:false};
+        } else if (nets.has(host) && key==='Name') {
             opts=nets.get(host);
             // Merged T branches may carry several Name attributes.
             nets.set(host,{value:opts.value,valueVisible:false});

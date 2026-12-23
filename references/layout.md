@@ -1,6 +1,6 @@
 # 当前页局部整理
 
-只读用户给的输入和技能脚本，不读评测答案、历史记录。以下从技能根目录运行，输出放在工程外的新目录。离线输入禁止调用客户端。
+只读用户给的输入和技能脚本，不读评测答案、历史记录。以下从技能根目录运行，输出放在项目 .bonsai/ 下或工程外的新目录。离线输入禁止调用客户端。
 
 ## 量尺寸
 
@@ -21,7 +21,7 @@ python3 scripts/schematic.py layout RAW PLAN --design DESIGN --out CHECKED
 
 各自使用新目录。第二条在内存逐组调用与单项操作相同的移动预演，考虑 outside 及可见属性，按 order 模拟中间状态，再核对最终框。失败时检查 issues，不执行部分结果。预演通过仍需写入授权和每步当前基线。两者均不落图。
 
-measured.content 记录内容，occupied 包括所有已绘装饰。include 中唯一包住全部内容的无填充矩形作为 existingFrame，直接复用其实测外沿，匹配 title 的标题随框移动。未包住全部内容的装饰不按已有外框复用。排版保留真实小数边界，只让位移落在 10 的整数倍上，避开锁区和保留区。gap 是最小净间距，同带左边界允许半个网格的误差。原位不动时跳过。
+measured.content 记录内容，occupied 包括所有已绘装饰。include 中唯一包住全部内容的无填充矩形作为 existingFrame，直接复用其实测外沿，匹配 title 的标题随框移动。未包住全部内容的装饰不按已有外框复用。排版保留真实小数边界，只让位移落在 10 的整数倍上，避开锁区和保留区。gap 是最小净间距，同带左边界允许半个网格的误差。原位不动时跳过。自动模式执行 move 前再次计算完整预演，只允许 order 第一组及对应位移，移动后再采集基线。
 
 ## 只预览
 
@@ -29,7 +29,7 @@ measured.content 记录内容，occupied 包括所有已绘装饰。include 中�
 python3 scripts/lint.py --dry-run --raw RAW --plan layout-plan.json --out moves.json --svg preview.svg
 ```
 
-脚本重新测量并调用 pack。只展示模块外框，不移动工程。area 可用矩形，reserved 标题栏矩形列表，origin 可选排块左上角，gap 间隔。组内 locked=true 固定原框。宿主按阅读顺序定 groups 顺序、band 和 mode。同带上下读选 bands，严格逐行选 rows，优先节省高度选 masonry，后两种用 cols。若首选失败，最多再试一种能保留硬约束的方案，报告取舍。超宽、超高按单块与可用尺寸之差报告，另列位置越界量。不要以换行掩盖尺寸问题。依据 issues 和 moves 核对锁区、相对位置和位移。只给预览时到此停止。
+脚本重新测量并调用 pack。只展示模块外框，不移动工程。area 可用矩形，reserved 标题栏矩形列表，origin 可选排块左上角，gap 间隔。组内 locked=true 固定原框。[主审](panel.md)按阅读顺序给出 groups 和 band，默认省略 mode 或填 auto。程序依次预演 bands、rows 和 masonry，排除有问题的结果，再比较同带分列数、占用高度和总位移，平局按上述顺序。selection 记录选择依据。不要求用户选版。仅在已有明确布局约束时指定固定 mode。全部失败时只报告诊断，不执行移动。超宽、超高按单块与可用尺寸之差报告，另列位置越界量。不要以换行掩盖尺寸问题。依据 issues 和 moves 核对锁区、相对位置和位移。只给预览时到此停止。
 
 ## 单项预演、回读核对与受控执行
 
@@ -49,7 +49,7 @@ python3 scripts/emit.py --raw RAW --plan PLAN --design DESIGN --group ID --op ro
 
 仅用于已确认路径的用户指定工程，且客户端与桥接版本、当前编辑器、模式、方法文档均已核对。身份冲突、手改入口文件、未确认锁定范围、基线过期一律不写。4.1.128 本次未查到所有图元的通用锁状态，必须按已核实的分组和对象锁清单执行。不得以空清单代表未知。确认无其他编辑者、自动后台编辑或未保存更改。
 
-1. 用 eda.py 查询 session list、doctor、mode query、invoke --help 和 doc api，核对 layout.js、emit.js 所用的类、方法与返回值。按[编辑会话](drawing.md#编辑会话)选择实时或后台模式。等待自动 ID 生成后重新采集。仅旧版隔离测试流程需要 REG，不得自行设定隔离身份。把**创建时已独立记录**的路径 path、target 身份对象、原工程 original_project UUID、created_for_test 真值保存在工程外 REG。它是操作记录，不能代替实际确认。
+1. 用 eda.py 查询 session list、doctor、mode query、invoke --help 和 doc api，核对 layout.js、emit.js 所用的类、方法与返回值。按[编辑会话](drawing.md#编辑会话)选择实时或后台模式。等待自动 ID 生成后重新采集。仅旧版隔离测试流程需要 REG，不得自行设定隔离身份。把**创建时已独立记录**的路径 path、target 身份对象、原工程 original_project UUID、created_for_test 真值保存在独立记录 REG。它是操作记录，不能代替实际确认。
 2. DESIGN 必须来自独立确认的完整单页设计。parts 以位号索引，含 unit、value、source（Value 或明确指定 Name）、pins（脚号和脚名二元数组）。nets 按显式原名索引，含 role（signal、power、ground）和 pins（位号.脚号数组）。仅支持单单元、全接通、无隐藏脚、无端口、所有网络有名、无其他关联引用的简单设计。逐项核对设计、工程库全部脚、JLCEDA v2、PADS 和实际线端。只在此已核实范围生成比较视图，禁止修改原始快照 coverage。多页、复杂库、未确认锁与引用只给建议。
-3. 核对预演清单。已授权执行时默认追加 `--apply --journal JOB`，按 raw.path 和 raw.target 自动选择并复核会话。旧版独立测试可显式使用 `--apply S --registration REG --journal JOB`，JOB 是工程外本次操作专用的新目录路径。脚本重读身份、对象及网表，在同一 invoke 内再查当前页和图元。保存后等待 waitForAllDocsConsistent 和 waitForPersistReady，再采集到 JOB/after.json，核对成功才有 result.json。以 receipt.created 记录新对象。复用相同输入和 JOB 会核对现状后跳过写入，重开若派生 ID 变化会保守拒绝。下一项操作使用新的回读基线、已更新的归属及新的 JOB。
+3. 核对预演清单。已授权执行时默认追加 `--apply --journal JOB`，按 raw.path 和 raw.target 自动选择并复核会话。旧版独立测试可显式使用 `--apply S --registration REG --journal JOB`，JOB 是项目 .bonsai/ 下或工程外本次操作专用的新目录路径。脚本重读身份、对象及网表，在同一 invoke 内再查当前页和图元。保存后等待 waitForAllDocsConsistent 和 waitForPersistReady，再采集到 JOB/after.json，核对成功才有 result.json。以 receipt.created 记录新对象。复用相同输入和 JOB 会核对现状后跳过写入，重开若派生 ID 变化会保守拒绝。下一项操作使用新的回读基线、已更新的归属及新的 JOB。
 4. 没有通用事务回滚。报错、超时、未完成目录、incomplete.json 或差异时，报告证据和目标路径，停止写入，不换目录绕过或重放操作。超时不代表执行已停止。成功后核实实际落盘并在同一会话回读，仅关闭自己创建的后台会话。只把图用于观感判断。

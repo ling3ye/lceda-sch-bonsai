@@ -17,8 +17,9 @@ if(op==='focus'){
     return true;
 }
 await guard();
-if(op==='image'){
-    const file=await eda.sch_ManufactureData.getPngFile('migration',{width:2000});
+if(op==='image' || op==='vectors'){
+    const file=op==='vectors' ? await eda.sch_ManufactureData.getSvgFile('audit')
+        : await eda.sch_ManufactureData.getPngFile('migration',{width:2000});
     const data=new Uint8Array(await file.arrayBuffer());
     let s='';
     for(let i=0;i<data.length;i+=8192)s+=String.fromCharCode(...data.slice(i,i+8192));

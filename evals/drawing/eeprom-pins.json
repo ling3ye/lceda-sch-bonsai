@@ -1,0 +1,16 @@
+{
+  "project": "Memory-IO",
+  "ground": "GND",
+  "power": ["VCC"],
+  "interfaces": [{"scope":"private","prefix":"MEM","signals":["SDA","SCL"]}],
+  "parts": {
+    "U7": {"kind":"ic","library":"C48914","pins":{"1":"GND","2":"GND","3":"GND","4":"GND","5":"MEM_SDA","6":"MEM_SCL","7":"GND","8":"VCC"}},
+    "C1": {"kind":"capacitor","library":"C14663","pins":{"1":"VCC","2":"GND"}},
+    "R1": {"kind":"resistor","library":"C4190","pins":{"1":"VCC","2":"MEM_SDA"}},
+    "R2": {"kind":"resistor","library":"C4190","pins":{"1":"VCC","2":"MEM_SCL"}},
+    "J1": {"kind":"connector","library":"C492403","value":"4P","pins":{"1":"VCC","2":"GND","3":"MEM_SDA","4":"MEM_SCL"}},
+    "TP1": {"kind":"testpoint","library":"C238131","value":"TP","pins":{"1":"MEM_SDA"}},
+    "TP2": {"kind":"testpoint","library":"C238131","value":"TP","pins":{"1":"MEM_SCL"}}
+  },
+  "widths": {"source":"绘图回归显示等级","version":"v1","levels":{"signal":1,"power":2,"ground":2}}
+}

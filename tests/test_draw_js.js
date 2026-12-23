@@ -31,6 +31,8 @@ test('generated wire levels and legend reach the graphics APIs unchanged', async
     const {resolve} = require('node:path');
     const generated = JSON.parse(execFileSync('python3', ['-c', `
 import json
+from unittest.mock import patch
+patch("guard.require_inputs").start()
 from draw import plan
 from groups import read
 from pathlib import Path
@@ -138,4 +140,23 @@ test('合并后网名不符时在保存前停止',async()=>{
     const f=junctionFixture(true);
     await assert.rejects(f.run(),/合并后/);
     assert.ok(!f.log.includes('save'));
+});
+
+test('DNP keeps the component and excludes it from BOM',async()=>{
+    const f=fixture();
+    f.args.action.plan.parts[0].dnp=true;
+    const original=f.eda.sch_PrimitiveComponent.create;
+    const settings=[];
+    f.eda.sch_PrimitiveComponent.create=()=>Object.assign(original(),{
+        setState_AddIntoBom(value){settings.push(value);}
+    });
+    assert.deepEqual((await f.run()).created,['r','w']);
+    assert.deepEqual(settings,[false]);
+});
+
+test('料号与复核时不同，写入前中止', async () => {
+    const f=fixture();
+    f.args.action.plan.parts[0].device.otherProperty={'Supplier Part':'C123'};
+    await assert.rejects(f.run(), /料号/);
+    assert.deepEqual(f.log,['ready']);
 });

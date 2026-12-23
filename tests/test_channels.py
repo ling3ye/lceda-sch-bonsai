@@ -1,5 +1,6 @@
 import sys
 import unittest
+from plan_cases import setUpModule, tearDownModule
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from draw import plan, check_lines, line_union

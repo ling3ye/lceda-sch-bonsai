@@ -102,6 +102,10 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(geo["junctions"], [dict(page="P", net="N", xy=[5, 0])])
         self.assertEqual(geo["labels"][0]["xy"], [3, 0])
         raw["attrs"][0]["Y"] = 8
+        anchors = {("N", 3, 8):[3, 0]}
+        self.assertEqual(capture.geometry_for_page(raw, "P", [], [], anchors)["labels"][0]["xy"], [3, 0])
+        anchors["N", 3, 8] = [13, 0]
+        self.assertIsNone(capture.geometry_for_page(raw, "P", [], [], anchors)["labels"])
         issues = []
         geo = capture.geometry_for_page(raw, "P", [], issues)
         self.assertIsNone(geo["labels"])

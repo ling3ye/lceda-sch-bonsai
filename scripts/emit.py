@@ -7,6 +7,7 @@ from pathlib import Path
 
 import eda
 from edit_session import edit_session
+from project import check_journal
 from route import route, check_route
 from translate import check_move, movement, shift
 from compare import compare
@@ -163,7 +164,7 @@ def isolated(session, raw, registration):
     )
 
 
-def execute(session, raw, registration, design, action, folder, *, binding=None):
+def execute(session, raw, registration, design, action, folder, *, binding=None, plan=None):
     def validate(snapshot):
         if binding is None:
             isolated(session, snapshot, registration)
@@ -190,11 +191,8 @@ def execute(session, raw, registration, design, action, folder, *, binding=None)
     )
     require(compare(verified(raw, design), verified(now, design))["accept"], "网表已变化")
     validate(now)
-    require(
-        not folder.resolve().is_relative_to(Path(raw["path"]).resolve().parent),
-        "操作记录必须在工程外",
-    )
-    folder.mkdir()
+    check_journal(Path(raw["path"]).resolve().parent, folder, editing=True)
+    folder.mkdir(parents=True)
     dump(dict(action=action, target=raw["target"], session=session,
               mode=binding.mode if binding else "isolated"), folder / "intent.json")
     dump(now, folder / "before.json")
@@ -202,6 +200,7 @@ def execute(session, raw, registration, design, action, folder, *, binding=None)
         receipt = eda.layout(
             session,
             dict(fields=FIELDS, target=raw["target"], action=action, baseline=raw["objects"]),
+            source=(raw, plan, design),
             **({"binding": binding} if binding else {}),
         )
         dump(receipt, folder / "receipt.json")
@@ -246,13 +245,13 @@ def main():
         require(args.journal, "缺操作目录")
         if args.registration:
             require(args.apply != "auto", "独立测试登记需要指定会话")
-            result = execute(args.apply, raw, read(args.registration), design, action, args.journal)
+            result = execute(args.apply, raw, read(args.registration), design, action, args.journal, plan=plan)
         else:
             require(args.apply == "auto", "自动选择请使用 --apply，指定测试会话需登记")
             with edit_session(raw["path"], raw["target"]) as binding:
                 print(binding.mode, binding.session, flush=True)
                 result = execute(binding.session, raw, None, design, action, args.journal,
-                                 binding=binding)
+                                 binding=binding, plan=plan)
         print(json.dumps(result, ensure_ascii=False))
 
 

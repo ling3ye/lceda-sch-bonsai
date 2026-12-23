@@ -54,6 +54,23 @@ class EditSession:
             raise ValueError("目标工程或图页已切换")
 
 
+def open_hidden(path, known):
+    opened = eda.query(["open", "--path", str(path), "--headless", "true"])
+    sid = opened["sessionId"]
+    if not sid or sid in known or opened.get("headless") is not True or opened.get("path") != str(path):
+        raise ValueError("未取得目标工程独立后台会话")
+    binding = EditSession(path, "headless", sid)
+    binding.check()
+    return binding
+
+
+def close_hidden(binding):
+    if binding.mode != "headless":
+        raise ValueError("不能关闭可见会话")
+    binding.check()
+    return eda.query(["session", "close", "--session", binding.session, "--destroy"])
+
+
 @contextmanager
 def edit_session(path, target=None):
     """已有可见工程原位编辑。只释放本次创建并确认归属的后台会话。"""
@@ -61,12 +78,11 @@ def edit_session(path, target=None):
     path = project_path(path)
     mode, sid, known = choose(path)
     if mode == "headless":
-        opened = eda.query(["open", "--path", str(path), "--headless", "true"])
-        sid = opened["sessionId"]
-        if not sid or sid in known:
-            raise ValueError("未取得独立后台会话")
-    binding = EditSession(path, mode, sid)
-    binding.check()
+        binding = open_hidden(path, known)
+        sid = binding.session
+    else:
+        binding = EditSession(path, mode, sid)
+        binding.check()
     try:
         if mode == "headless":
             deadline = time.monotonic() + 30
@@ -86,8 +102,7 @@ def edit_session(path, target=None):
         yield binding
     finally:
         if mode == "headless":
-            binding.check()
-            eda.query(["session", "close", "--session", sid, "--destroy"])
+            close_hidden(binding)
 
 
 if __name__ == "__main__":

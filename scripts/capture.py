@@ -92,7 +92,7 @@ def net_index(netlist):
     return index
 
 
-def geometry_for_page(raw, page, symbols, missing):
+def geometry_for_page(raw, page, symbols, missing, anchors=None):
     """保留原始多段线和标签属性。文字坐标不能冒充电气锚点。"""
     from islands import on_segment
 
@@ -127,6 +127,8 @@ def geometry_for_page(raw, page, symbols, missing):
         name = attr.get("Value")
         xy = [attr.get("X"), attr.get("Y")]
         host = by_id.get(attr.get("ParentPrimitiveId"), [])
+        if anchors is not None:
+            xy = anchors.get((name, *xy), [None, None])
         if all(type(x) in (int, float) for x in xy) and any(
                 net == name and on_segment(xy, a, b) for net, a, b in host):
             labels.append(dict(page=page, net=name, name=name, xy=xy))
@@ -147,7 +149,7 @@ def geometry_for_page(raw, page, symbols, missing):
                 complete=False)
 
 
-def normalize(raw):
+def normalize(raw, *, anchors=None, project_refs=None):
     t = raw["target"]
     page = t["page"]
     missing = list(raw.get("missing", []))
@@ -205,8 +207,9 @@ def normalize(raw):
     if netlist.get("version") == "2.0.0":
         visible = {(part["ref"], num) for part in parts for num in part["pins"]}
         for key in index.keys() - visible:
-            missing.append(f"网表存在页外或未匹配端点 {key}")
-    geometry = geometry_for_page(raw, page, symbols, missing)
+            if not project_refs or key[0] not in project_refs or key[0] in counts:
+                missing.append(f"网表存在页外或未匹配端点 {key}")
+    geometry = geometry_for_page(raw, page, symbols, missing, anchors)
     return dict(project=t["project"], target=t, pages=[page], schematic_pages=raw["pages"],
                 parts=parts, nets=nets, ports=ports, geometry=geometry, missing=missing,
                 coverage={}, limitations=["仅当前图页，未证明隐藏脚和全部单元覆盖",

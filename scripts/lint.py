@@ -149,12 +149,44 @@ def lint(plan, obstacles=()):
 
 
 def preflight(raw, plan, design=None):
+    """Choose a deterministic legal layout unless the design fixes a mode."""
+    import guard
+    guard.require_layout(raw, plan, design)
+    if plan.get("mode", "auto") != "auto":
+        return _simulate(raw, plan, design)
+    reports = []
+    for mode in ("bands", "rows", "masonry"):
+        report = _simulate(raw, plan, design, mode)
+        boxes = [m["to"] for m in report["moves"]]
+        # Keep a functional band in one column, then minimise occupied height and travel.
+        columns = {}
+        for g, m in zip(plan["groups"], report["moves"]):
+            if "band" in g:
+                columns.setdefault(g["band"], []).append(m["to"][0])
+        split = sum(max(xs) - min(xs) > 5 for xs in columns.values())
+        height = max(b[3] for b in boxes) - min(b[1] for b in boxes)
+        travel = sum(abs(d) for m in report["moves"] for d in m["delta"])
+        reports.append(((len(report["issues"]), split, height, travel), report))
+    score, best = min(reports, key=lambda item: item[0])
+    best["selection"] = dict(
+        automatic=True, feasible=not best["issues"], score=score,
+        criteria=["issues", "splitBands", "height", "travel"],
+        candidates={r["mode"]: s for s, r in reports},
+    )
+    return best
+
+
+def _simulate(raw, plan, design, mode=None):
     """Simulate legal one-at-a-time moves, including intermediate collisions and anchors."""
     from copy import deepcopy
 
     from emit import preview
     from evidence import verified
 
+    import guard
+    guard.require_layout(raw, plan, design)
+    if mode is not None:
+        plan = dict(plan, mode=mode)
     measured = measure(raw, plan)
     if design is None:
         return lint(measured)
@@ -233,9 +265,19 @@ if __name__ == "__main__":
         p.add_argument("--" + k, required=True, type=Path)
     p.add_argument("--design", type=Path)
     args = p.parse_args()
-    report = preflight(read(args.raw), read(args.plan), read(args.design) if args.design else None)
-    dump(report, args.out)
-    with args.svg.open("x") as f:
-        f.write(svg(report))
-    print(json.dumps(report, ensure_ascii=False))
-    raise SystemExit(int(bool(report["issues"])))
+    import guard
+
+    def perform():
+        guard.check_output(args.out)
+        guard.check_output(args.svg)
+        result = preflight(*inputs)
+        dump(result, args.out)
+        with args.svg.open("x") as f:
+            f.write(svg(result))
+        return result
+
+    try:
+        inputs = (read(args.raw), read(args.plan), read(args.design) if args.design else None)
+        print(json.dumps(guard.execute(args.raw, "layout", inputs, perform), ensure_ascii=False))
+    except Exception as exc:
+        raise SystemExit(f"停止任务，禁止重试或修改技能 {exc}") from None

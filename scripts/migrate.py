@@ -1,14 +1,13 @@
 """Round 14. A single externally driven indicator group in a fresh test project."""
 import argparse
 import base64
-import time
-from contextlib import contextmanager
+from reopen import opened, operation
 from pathlib import Path
 from copy import deepcopy
 
 import eda
 from build import _build
-from draw import plan
+from draw import _indicator as plan
 from emit import isolated
 from evidence import verified, pads
 from groups import read, require
@@ -21,7 +20,14 @@ NETS = {'CTRL':['J1.1','R7.1'], 'N17':['R7.2','D2.1'], 'GND':['J1.2','D2.2']}
 
 def fixture():
     files = ROOT/'evals/drawing'
-    p = plan(read(files/'single.json'),read(files/'library.json'))
+    import guard
+    require(not (ROOT / "runtime-manifest.json").exists(), "仅开发仓库允许固定夹具")
+    inputs = (read(files/'single.json'), read(files/'library.json'))
+    token = guard._active.set(dict(command="verify", inputs=guard.digest(inputs)))
+    try:
+        p = plan(*inputs)
+    finally:
+        guard._active.reset(token)
     p['parts'] = [r for r in p['parts'] if r['ref'] != 'C3']
     # Preserve the historical migration fixture's anchors independently of sheet styling.
     for part in p['parts']:
@@ -44,30 +50,7 @@ def seed(name,folder):
     def check(raw,p):
         verified(raw,p['design'])
         return dict(nets=NETS)
-    return _build(fixture(),name,folder,check)
-
-
-@contextmanager
-def opened(reg, count):
-    path = Path(reg['path'])
-    require(not any(r['path'] and Path(r['path']).resolve()==path for r in eda.sessions()),'工程已打开')
-    sid = eda.query(['open','--path',str(path),'--headless','true'])['sessionId']
-    try:
-        isolated(sid,reg,reg)
-        deadline = time.monotonic()+30
-        while True:
-            state = eda.provision(sid,dict(op='probe'))
-            if state.get('project')==reg['target']['project'] and len(state.get('pages') or [])==count:
-                break
-            require(time.monotonic()<deadline,'工程未就绪')
-            time.sleep(.5)
-        yield sid
-    finally:
-        require(eda.query(['session','close','--session',sid,'--destroy'])['status']=='closed','未关闭')
-
-
-def operation(sid,t,pages,op,**opts):
-    return eda.migration(sid,dict(target=t,expected=pages,op=op,**opts))
+    return _build(fixture(),name,folder,check,project_dir=folder.parent/name)
 
 
 def prepare(reg, folder):

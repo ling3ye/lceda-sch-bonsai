@@ -1,4 +1,4 @@
-"""已独立确认的单页、单单元全接通设计。生成单独的核对视图。"""
+"""校验单页设计或已确认整图范围内的一页，逐脚比对工程库与两份网表。"""
 
 from capture import normalize
 from compare import REQUIRED, compare
@@ -33,19 +33,23 @@ def pads(text):
     raise ValueError("PADS 未完整导出")
 
 
-def verified(raw, design):
+def verified(raw, design, *, appearance=None, book=None):
     target, objects = raw["target"], raw["objects"]
     require(
-        raw["pages"] == [target["page"]]
+        (book is not None or raw["pages"] == [target["page"]])
         and raw["netlist"]["projectId"] == target["project"]
         and raw["netlist"]["version"] == "2.0.0",
-        "仅支持单页 v2 网表",
+        "图页或 v2 网表不符",
     )
 
     def rows(kind):
         return [r for r in objects.values() if r["kind"] == kind]
 
     attrs = [r for r in rows("Attribute") if objects[parent(r)]["kind"] == "Wire"]
+    anchors = None
+    if appearance and "anchors" in appearance:
+        anchors = {tuple(pos): anchor[1:] for pos, anchor in zip(appearance["names"], appearance["anchors"])}
+        require(len(anchors) == len(appearance["names"]), "网名文字位置重复")
     data = normalize(
         dict(
             target=target,
@@ -54,14 +58,21 @@ def verified(raw, design):
             components=rows("Component"),
             wires=rows("Wire"),
             attrs=attrs,
-        )
+        ), anchors=anchors, project_refs=book["parts"] if book else None
     )
     parts, nets = pads(raw["pads"])
+    allowed = {"part", "netflag", "sheet"}
+    if book:
+        allowed.add("netport")
+        require(parts.keys() == book["parts"].keys() and nets == {
+            n: set(v["pins"]) for n, v in book["nets"].items()}, "整图 PADS 端点不符")
+        parts = {r: parts[r] for r in design["parts"]}
+        nets = {n: {p for p in ps if p.split(".")[0] in parts} for n, ps in nets.items()}
+        nets = {n: ps for n, ps in nets.items() if ps}
     require(
         parts
         and nets
-        and not data["ports"]
-        and all(r["ComponentType"] in ("part", "netflag", "sheet") for r in rows("Component")),
+        and all(r["ComponentType"] in allowed for r in rows("Component")),
         "端口或未知符号",
     )
     require(
@@ -86,12 +97,18 @@ def verified(raw, design):
             == sorted(spec["pins"]),
             f"{ref} 单元、引脚或封装不匹配",
         )
-        if spec.get("source") == "Name" and p["value"] is None:
+        if spec.get("source") == "Name":
+            # A connector may have an unrelated library Value (e.g. frequency).
+            if p["value"] is None:
+                data["missing"].remove(ref + ".value")
             p["value"] = p["name"]
-            data["missing"].remove(ref + ".value")
         require(spec["value"] == p["value"], f"{ref} 标称值不符")
         for n, pin in p["pins"].items():
             key = ref + "." + n
+            if key in design.get("noConnect", []):
+                require(pin["state"] == "nc" and pin["nc"] is True and not pin["net"],
+                        "NC 未确认 " + key)
+                continue
             require(
                 pin["state"] == "connected"
                 and pin["nc"] is False
@@ -113,6 +130,9 @@ def verified(raw, design):
         net.update(scope=target["project"], kind="named", role=spec["role"])
     data["coverage"] = dict.fromkeys(REQUIRED, True)
     data["geometry"]["complete"] = True
-    data["limitations"] = ["仅限独立确认的单页单单元设计，逐脚核对工程库、PADS、显式命名和画布线端"]
+    data["limitations"] = ["限单单元设计，逐脚核对工程库、PADS、显式命名和画布线端"]
+    if book:
+        # Scope and port coverage are verified against all physical pages by sheet_build.audit.
+        return data
     require(compare(data, data)["accept"], "逐脚覆盖不足")
     return data

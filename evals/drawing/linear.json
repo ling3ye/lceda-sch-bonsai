@@ -1,0 +1,819 @@
+{
+  "schema": "topology-v1",
+  "project": "AXP2101-linear-test",
+  "confirmed": false,
+  "purpose": "线性版单页布局回归，库料号与线宽仅作绘图测试，非投产设计。",
+  "ground": "GND",
+  "power": [
+    "VSYS",
+    "VBUS",
+    "VBAT"
+  ],
+  "parts": {
+    "U1": {
+      "kind": "ic",
+      "library": "AXP2101",
+      "value": "AXP2101"
+    },
+    "L1": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C1": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C6": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L2": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C2": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C7": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L3": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C3": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C8": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L4": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C4": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C9": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "L5": {
+      "kind": "inductor",
+      "library": "MWSA0402S-1R0MT",
+      "value": "1uH"
+    },
+    "C5": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C10": {
+      "kind": "capacitor",
+      "library": "CL21A226MAQNNNE",
+      "value": "22uF"
+    },
+    "R3": {
+      "kind": "resistor",
+      "library": "0603WAF1001T5E",
+      "value": "1kΩ"
+    },
+    "D1": {
+      "kind": "led",
+      "library": "HX_R_002(RED)",
+      "value": "RED"
+    },
+    "C11": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C12": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C13": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C14": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C15": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C16": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C17": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C18": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C19": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C20": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C21": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C23": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C24": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "C25": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C26": {
+      "kind": "capacitor",
+      "library": "CL21A106KAYNNNE_C15850",
+      "value": "10uF"
+    },
+    "C22": {
+      "kind": "capacitor",
+      "library": "CL10A105KB8NNNC",
+      "value": "1uF"
+    },
+    "C27": {
+      "kind": "capacitor",
+      "library": "CC0603KRX7R9BB104",
+      "value": "100nF"
+    },
+    "C28": {
+      "kind": "capacitor",
+      "library": "CL10A225KO8NNNC",
+      "value": "2.2uF"
+    },
+    "J1": {
+      "kind": "connector",
+      "library": "HDR-M_2.54_1x2P",
+      "value": "2P"
+    },
+    "J2": {
+      "kind": "connector",
+      "library": "HDR-M_2.54_1x2P",
+      "value": "2P"
+    },
+    "RP11": {
+      "kind": "resistor",
+      "library": "1206W4F100MT5E",
+      "value": "10mΩ",
+      "dnp": false
+    },
+    "RP12": {
+      "kind": "resistor",
+      "library": "1206W4F100MT5E",
+      "value": "10mΩ",
+      "dnp": true
+    },
+    "RP13": {
+      "kind": "resistor",
+      "library": "0603WAF0000T5E",
+      "value": "0Ω"
+    },
+    "RP3": {
+      "kind": "resistor",
+      "library": "0603WAF2201T5E",
+      "value": "2.2kΩ"
+    },
+    "RP4": {
+      "kind": "resistor",
+      "library": "0603WAF2201T5E",
+      "value": "2.2kΩ"
+    },
+    "RP5": {
+      "kind": "resistor",
+      "library": "0603WAF1002T5E",
+      "value": "10kΩ"
+    },
+    "RP1": {
+      "kind": "resistor",
+      "library": "0603WAF1002T5E",
+      "value": "10kΩ"
+    },
+    "RK1": {
+      "kind": "resistor",
+      "library": "0603WAF5100T5E",
+      "value": "510Ω"
+    },
+    "SW1": {
+      "kind": "switch",
+      "library": "TS-1088-TZ25HBM",
+      "value": "PWRON"
+    },
+    "CK1": {
+      "kind": "capacitor",
+      "library": "CL10B102KB8NNNC",
+      "value": "1nF"
+    },
+    "RK2": {
+      "kind": "resistor",
+      "library": "0603WAF5100T5E",
+      "value": "510Ω"
+    },
+    "SW2": {
+      "kind": "switch",
+      "library": "TS-1088-TZ25HBM",
+      "value": "PWROK"
+    },
+    "CK2": {
+      "kind": "capacitor",
+      "library": "CL10B102KB8NNNC",
+      "value": "1nF"
+    },
+    "TP1": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP2": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP3": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP4": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP5": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP6": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP7": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP8": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP9": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP10": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP11": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP12": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP13": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP14": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP15": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP16": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP17": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP18": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP19": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP20": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP21": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP22": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    },
+    "TP23": {
+      "kind": "testpoint",
+      "library": "5019",
+      "value": "TP"
+    }
+  },
+  "nets": {
+    "AXP_LEDK": [
+      "U1.1",
+      "D1.2"
+    ],
+    "AXP_VREF": [
+      "U1.2",
+      "C22.1"
+    ],
+    "GND": [
+      "U1.3",
+      "U1.41",
+      "C1.2",
+      "C6.2",
+      "C2.2",
+      "C7.2",
+      "C3.2",
+      "C8.2",
+      "C4.2",
+      "C9.2",
+      "C5.2",
+      "C10.2",
+      "C11.2",
+      "C12.2",
+      "C13.2",
+      "C14.2",
+      "C15.2",
+      "C16.2",
+      "C17.2",
+      "C18.2",
+      "C19.2",
+      "C20.2",
+      "C21.2",
+      "C23.2",
+      "C24.2",
+      "C25.2",
+      "C26.2",
+      "C22.2",
+      "C27.2",
+      "C28.2",
+      "J1.2",
+      "J2.2",
+      "RP1.2",
+      "SW1.2",
+      "CK1.2",
+      "SW2.2",
+      "CK2.2",
+      "TP20.1"
+    ],
+    "AXP_LX3": [
+      "U1.5",
+      "L3.1"
+    ],
+    "AXP_LX4": [
+      "U1.8",
+      "L4.1"
+    ],
+    "AXP_LX1": [
+      "U1.22",
+      "L1.1"
+    ],
+    "AXP_LX2": [
+      "U1.25",
+      "L2.1"
+    ],
+    "AXP_LX5": [
+      "U1.35",
+      "L5.1"
+    ],
+    "VBUS": [
+      "U1.37",
+      "C26.1",
+      "J1.1",
+      "TP18.1"
+    ],
+    "AXP_I2C_SDA": [
+      "U1.39",
+      "RP3.2",
+      "TP21.1"
+    ],
+    "AXP_I2C_SCL": [
+      "U1.40",
+      "RP4.2",
+      "TP22.1"
+    ],
+    "LED_A": [
+      "R3.2",
+      "D1.1"
+    ],
+    "VSYS": [
+      "U1.6",
+      "U1.7",
+      "U1.13",
+      "U1.17",
+      "U1.23",
+      "U1.24",
+      "U1.34",
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1",
+      "R3.1",
+      "C20.1",
+      "C21.1",
+      "RP11.2",
+      "RP12.1",
+      "TP16.1"
+    ],
+    "VBAT": [
+      "U1.33",
+      "C28.1",
+      "J2.1",
+      "TP19.1"
+    ],
+    "VMID": [
+      "U1.36",
+      "C25.1",
+      "RP11.1",
+      "TP17.1"
+    ],
+    "VRTC": [
+      "U1.28",
+      "C24.1",
+      "RP3.1",
+      "RP4.1",
+      "RP5.1",
+      "TP15.1"
+    ],
+    "VBACKUP": [
+      "U1.27",
+      "C23.1"
+    ],
+    "DLDO1": [
+      "U1.20",
+      "C18.1",
+      "TP12.1"
+    ],
+    "DLDO2": [
+      "U1.11",
+      "C19.1",
+      "TP13.1"
+    ],
+    "CPULDO": [
+      "U1.10",
+      "C17.1",
+      "TP14.1"
+    ],
+    "AXP_FB5": [
+      "U1.32",
+      "RP13.2"
+    ],
+    "PWRON": [
+      "U1.30",
+      "RK1.1",
+      "CK1.1"
+    ],
+    "PWROK": [
+      "U1.29",
+      "RK2.1",
+      "CK2.1"
+    ],
+    "TS": [
+      "U1.31",
+      "RP1.1"
+    ],
+    "IRQ": [
+      "U1.38",
+      "RP5.2",
+      "TP23.1"
+    ],
+    "DCDC1": [
+      "U1.21",
+      "L1.2",
+      "C6.1",
+      "TP1.1"
+    ],
+    "DCDC2": [
+      "U1.26",
+      "L2.2",
+      "C7.1",
+      "TP2.1"
+    ],
+    "DCDC3": [
+      "U1.4",
+      "L3.2",
+      "C8.1",
+      "TP3.1"
+    ],
+    "DCDC4": [
+      "U1.9",
+      "L4.2",
+      "C9.1",
+      "TP4.1"
+    ],
+    "DCDC5": [
+      "L5.2",
+      "C10.1",
+      "C27.1",
+      "RP12.2",
+      "RP13.1",
+      "TP5.1"
+    ],
+    "ALDO1": [
+      "U1.18",
+      "C11.1",
+      "TP6.1"
+    ],
+    "ALDO2": [
+      "U1.19",
+      "C12.1",
+      "TP7.1"
+    ],
+    "ALDO3": [
+      "U1.16",
+      "C13.1",
+      "TP8.1"
+    ],
+    "ALDO4": [
+      "U1.15",
+      "C14.1",
+      "TP9.1"
+    ],
+    "BLDO1": [
+      "U1.12",
+      "C15.1",
+      "TP10.1"
+    ],
+    "BLDO2": [
+      "U1.14",
+      "C16.1",
+      "TP11.1"
+    ],
+    "PWRON_KEY": [
+      "RK1.2",
+      "SW1.1"
+    ],
+    "PWROK_KEY": [
+      "RK2.2",
+      "SW2.1"
+    ]
+  },
+  "decoupling": {
+    "C1": "U1.23",
+    "C2": "U1.24",
+    "C3": "U1.6",
+    "C4": "U1.7",
+    "C5": "U1.34",
+    "C20": "U1.17",
+    "C21": "U1.13"
+  },
+  "channels": [
+    {
+      "index": 5,
+      "switch": "U1.35",
+      "input": "U1.34",
+      "feedback": "U1.32",
+      "label": "FB5"
+    }
+  ],
+  "interfaces": [
+    {
+      "scope": "private",
+      "prefix": "AXP_I2C",
+      "signals": [
+        "SDA",
+        "SCL"
+      ]
+    }
+  ],
+  "widths": {
+    "source": "排版测试分段表",
+    "version": "v1",
+    "levels": {
+      "signal": 1,
+      "sense": 1,
+      "ground": 2,
+      "power": 2,
+      "switch": 3,
+      "output": 3
+    }
+  },
+  "rails": [
+    "VMID",
+    "VRTC"
+  ],
+  "requirements": {
+    "testpoints": [
+      "GND",
+      "VBUS",
+      "AXP_I2C_SDA",
+      "AXP_I2C_SCL",
+      "VSYS",
+      "VBAT",
+      "VMID",
+      "VRTC",
+      "DLDO1",
+      "DLDO2",
+      "CPULDO",
+      "IRQ",
+      "DCDC1",
+      "DCDC2",
+      "DCDC3",
+      "DCDC4",
+      "DCDC5",
+      "ALDO1",
+      "ALDO2",
+      "ALDO3",
+      "ALDO4",
+      "BLDO1",
+      "BLDO2"
+    ],
+    "dnp": [
+      "RP12"
+    ],
+    "parts": [
+      "U1",
+      "L1",
+      "C1",
+      "C6",
+      "L2",
+      "C2",
+      "C7",
+      "L3",
+      "C3",
+      "C8",
+      "L4",
+      "C4",
+      "C9",
+      "L5",
+      "C5",
+      "C10",
+      "R3",
+      "D1",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C22",
+      "C27",
+      "C28",
+      "J1",
+      "J2",
+      "RP11",
+      "RP12",
+      "RP13",
+      "RP3",
+      "RP4",
+      "RP5",
+      "RP1",
+      "RK1",
+      "SW1",
+      "CK1",
+      "RK2",
+      "SW2",
+      "CK2",
+      "TP1",
+      "TP2",
+      "TP3",
+      "TP4",
+      "TP5",
+      "TP6",
+      "TP7",
+      "TP8",
+      "TP9",
+      "TP10",
+      "TP11",
+      "TP12",
+      "TP13",
+      "TP14",
+      "TP15",
+      "TP16",
+      "TP17",
+      "TP18",
+      "TP19",
+      "TP20",
+      "TP21",
+      "TP22",
+      "TP23"
+    ],
+    "connections": {
+      "RP1.2": "GND",
+      "SW1.2": "GND",
+      "CK1.2": "GND",
+      "SW2.2": "GND",
+      "CK2.2": "GND",
+      "RP3.2": "AXP_I2C_SDA",
+      "RP4.2": "AXP_I2C_SCL",
+      "RP11.2": "VSYS",
+      "RP12.1": "VSYS",
+      "RP11.1": "VMID",
+      "RP3.1": "VRTC",
+      "RP4.1": "VRTC",
+      "RP5.1": "VRTC",
+      "RP13.2": "AXP_FB5",
+      "RK1.1": "PWRON",
+      "CK1.1": "PWRON",
+      "RK2.1": "PWROK",
+      "CK2.1": "PWROK",
+      "RP1.1": "TS",
+      "RP5.2": "IRQ",
+      "RP12.2": "DCDC5",
+      "RP13.1": "DCDC5",
+      "RK1.2": "PWRON_KEY",
+      "SW1.1": "PWRON_KEY",
+      "RK2.2": "PWROK_KEY",
+      "SW2.1": "PWROK_KEY"
+    },
+    "values": {
+      "RP11": "10mΩ",
+      "RP12": "10mΩ",
+      "RP13": "0Ω",
+      "RP3": "2.2kΩ",
+      "RP4": "2.2kΩ",
+      "RP5": "10kΩ",
+      "RP1": "10kΩ",
+      "RK1": "510Ω",
+      "CK1": "1nF",
+      "RK2": "510Ω",
+      "CK2": "1nF"
+    }
+  }
+}

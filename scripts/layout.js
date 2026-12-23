@@ -42,5 +42,9 @@ if (!action) {
     const netlist = JSON.parse(await eda.sch_Netlist.getNetlist("JLCEDA"));
     const pads = await (await eda.sch_ManufactureData.getNetlistFile("audit","PADS")).text();
     await guard();
-    return {target,pages,objects,netlist,pads,library};
+    const view={target,pages,objects,netlist,pads,library};
+    if (__CLI__.args.asciiResult)
+        return JSON.stringify(view).replace(/[^\x00-\x7F]/g,c=>
+            '\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+    return view;
 }

@@ -1,17 +1,16 @@
 """Explicit indicator design → deterministic geometry. No library selection or circuit inference."""
 
-import argparse
-import json
 import math
 import re
+import sys
 from copy import deepcopy
-from pathlib import Path
 
 import acceptance
 import appearance
+import guard
 import widths as policy
 from evidence import verified
-from groups import read, require
+from groups import require
 from lint import fits, overlap
 from preview import svg
 
@@ -47,36 +46,43 @@ def check_lines(lines, anchors, nets):
                     "不同网络在线端相交",
                 )
     for n, ps in nets.items():
-        points = {tuple(anchors[p]) for p in ps}
-        graph = {p: set() for p in points}
-        for m, a, b in segments:
-            if m != n:
-                continue
-            a, b = tuple(a), tuple(b)
-            graph.setdefault(a, set())
-            graph.setdefault(b, set())
-        for m, a, b in segments:
-            if m != n:
-                continue
-            touched = [p for p in graph if on_segment(p, a, b)]
-            for p in touched:
-                graph[p].update(touched)
-        seen = set()
-        pending = [next(iter(points))]
-        while pending:
-            p = pending.pop()
-            if p not in seen:
-                seen.add(p)
-                pending.extend(graph[p] - seen)
-        require(set(graph) <= seen, n + " 计划导线不连通")
+        require(wired(segments, n, [anchors[p] for p in ps], whole=True), n + " 计划导线不连通")
+
+
+def wired(segments, net, anchors, *, whole=False):
+    """Trace same-net endpoints and T joins. Pure crossings never join two paths."""
+    points = {tuple(xy) for xy in anchors}
+    require(len(points) >= 2, "缺独立支路端点 " + net)
+    lines = [(tuple(a), tuple(b)) for n, a, b in segments if n == net]
+    graph = {p: set() for line in lines for p in line}
+    if not points <= graph.keys():
+        return False
+    for a, b in lines:
+        touched = [p for p in graph if on_segment(p, a, b)]
+        for p in touched:
+            graph[p].update(touched)
+    seen = set()
+    pending = [next(iter(points))]
+    while pending:
+        p = pending.pop()
+        if p not in seen:
+            seen.add(p)
+            pending.extend(graph[p] - seen)
+    return (set(graph) if whole else points) <= seen
 
 
 def plan(spec, mappings, occupied=None):
+    guard.require_inputs(spec, mappings, "preview", "build", "verify", "sheet-check")
     if spec.get("schema") == "topology-v1":
         from composition import plan as compose
 
         return compose(spec, mappings, occupied)
-    require(spec.get("confirmed") is True and spec.get("input"), "缺明确输入信息或设计确认")
+    return _indicator(spec, mappings, occupied)
+
+
+def _indicator(spec, mappings, occupied=None):
+    guard.require_inputs(spec, mappings, "preview", "build", "verify", "sheet-check")
+    require(spec.get("input"), "缺明确输入信息")
     require(spec.get("led_polarity") == {"anode": "1", "cathode": "2"}, "缺 LED 极性映射或脚号交换")
     channels = spec["channels"]
     require(1 <= len(channels) <= 8, "仅支持 1～8 路")
@@ -334,7 +340,8 @@ def line_union(lines):
     for key, ranges in groups.items():
         merged = []
         for a, b in sorted(ranges):
-            if merged and a <= merged[-1][1]:
+            require(not merged or a >= merged[-1][1], f"重复或部分重叠导线 {key} 区间 {a}..{b}")
+            if merged and a == merged[-1][1]:
                 merged[-1][1] = max(b, merged[-1][1])
             else:
                 merged.append([a, b])
@@ -342,11 +349,15 @@ def line_union(lines):
     return result
 
 
-def audit(raw, planned):
+def audit(raw, planned, *, book=None):
+    if planned.get("schema") == 5:
+        from sheet_build import audit as audit_sheets
+        return audit_sheets(raw, planned)
     acceptance.ready(planned)
     policy.audit_legend(planned["widthPlan"], list(raw["objects"].values()))
-    acceptance.names(planned["owners"], raw["netlist"])
-    view = verified(raw, planned["design"])
+    if not book:
+        acceptance.names(planned["owners"], raw["netlist"])
+    view = verified(raw, planned["design"], appearance=planned["appearance"], book=book)
     actual_lines = []
     for row in raw["objects"].values():
         if row["kind"] != "Wire":
@@ -361,6 +372,9 @@ def audit(raw, planned):
     rows = {r["Designator"]: r for r in raw["objects"].values() if r.get("ComponentType") == "part"}
     for p in planned["parts"]:
         r = rows[p["ref"]]
+        if p.get("dnp"):
+            require(r["AddIntoBom"] is False and r["AddIntoPcb"] is True,
+                    p["ref"] + " 空贴件须保留 PCB 焊位且不计入 BOM")
         require([r["X"], r["Y"]] == p["at"], p["ref"] + " 放置不符")
         require(
             r["Component"]["name"] == p["device"]["name"]
@@ -391,23 +405,7 @@ def audit(raw, planned):
     )
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("spec", type=Path)
-    p.add_argument("mapping", type=Path)
-    p.add_argument("--out", required=True, type=Path)
-    p.add_argument("--after", type=Path)
-    p.add_argument("--occupied", type=Path)
-    a = p.parse_args()
-    r = plan(read(a.spec), read(a.mapping), read(a.occupied) if a.occupied else None)
-    a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "plan.json").write_text(json.dumps(r, ensure_ascii=False, indent=2))
-    (a.out / "preview.svg").write_text(svg(r))
-    print(json.dumps(audit(read(a.after), r) if a.after else r, ensure_ascii=False))
-
-
 if __name__ == "__main__":
-    try:
-        main()
-    except (ValueError, KeyError, TypeError) as e:
-        raise SystemExit("未通过：" + str(e))
+    from schematic import main
+
+    main(["preview", *sys.argv[1:]])

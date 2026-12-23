@@ -1,10 +1,9 @@
-import io
 import plistlib
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import eda
@@ -12,9 +11,8 @@ import eda
 
 class StartupTests(unittest.TestCase):
     def setUp(self):
-        for fn in (eda.preflight, eda.recommended):
-            fn.cache_clear()
-            self.addCleanup(fn.cache_clear)
+        eda.preflight.cache_clear()
+        self.addCleanup(eda.preflight.cache_clear)
         cli = patch.object(eda, "CLI", sys.executable)
         cli.start()
         self.addCleanup(cli.stop)
@@ -27,7 +25,7 @@ class StartupTests(unittest.TestCase):
 
     def test_cli_checks(self):
         for version, option, error in [
-            ("4.1.99", "--headless", "低于推荐"),
+            ("4.1.99", "--headless", "低于技能最低版本"),
             ("unknown", "--headless", "无法识别"),
             ("4.1.128", "--path", "无头"),
         ]:
@@ -48,18 +46,26 @@ class StartupTests(unittest.TestCase):
             ), self.assertRaisesRegex(ValueError, "不一致"):
                 eda.preflight()
 
-    def test_new_release_blocks_open(self):
-        page = b'data-url="/files/lceda-pro-mac-arm64-4.1.129.zip"'
-        with patch.object(eda, "urlopen", return_value=io.BytesIO(page)), patch.object(
-            eda, "_execute", side_effect=["JLCEDA Pro 4.1.128.eafc08c8\nopen session invoke", "--headless"]
-        ) as run, self.assertRaisesRegex(ValueError, "4.1.129"):
-            eda.query(["open", "--headless", "true"])
-        self.assertEqual(run.call_count, 2)
+    def test_local_check_never_fetches_versions(self):
+        with (
+            patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("网络请求")) as http,
+            patch("socket.getaddrinfo", side_effect=AssertionError("DNS 查询")) as dns,
+            patch.object(eda, "_execute", side_effect=[
+                "JLCEDA Pro 4.1.128.eafc08c8\nopen session invoke", "--headless"
+            ]) as run,
+        ):
+            self.assertEqual(eda.check_ready(), (eda.BASELINE, eda.BASELINE))
+            self.assertEqual(run.call_args_list, [call(["--help"], 12), call(["open", "--help"], 12)])
+            http.assert_not_called()
+            dns.assert_not_called()
 
-    def test_unavailable_download_page(self):
-        with patch.object(eda, "urlopen", side_effect=OSError()), patch("sys.stderr", new=io.StringIO()) as log:
-            self.assertEqual(eda.recommended(), eda.BASELINE)
-            self.assertIn("未核实", log.getvalue())
+    def test_newer_local_version_is_accepted_before_open(self):
+        with patch.object(eda, "_execute", side_effect=[
+            "JLCEDA Pro 4.1.129\nopen session invoke", "--headless", '{"ok":true,"value":"ready"}'
+        ]) as run:
+            self.assertEqual(eda.query(["open", "--headless", "true"]), "ready")
+            self.assertEqual(eda.check_ready(), ((4, 1, 129), eda.BASELINE))
+            self.assertEqual(run.call_count, 3)
 
     def test_no_visible_open(self):
         for args in ([], ["activate"], ["open"], ["open", "--headless", "false"],
@@ -68,7 +74,6 @@ class StartupTests(unittest.TestCase):
                 eda.query(args)
             run.assert_not_called()
 
-    @patch.object(eda, "recommended", return_value=eda.BASELINE)
     @patch.object(eda, "preflight", return_value=eda.BASELINE)
     def test_session_before_write(self, *_):
         row = dict(sessionId="s", status="alive", origin="cli", headless=True)
@@ -77,8 +82,12 @@ class StartupTests(unittest.TestCase):
                 with patch.object(eda, "query", return_value=[row | change]) as query, self.assertRaises(ValueError):
                     fn("s", {"action": {"op": "frame"}})
                 query.assert_called_once_with(["session", "list"])
-        with patch.object(eda, "query", side_effect=[[row], "ok"]):
-            self.assertEqual(eda.provision("s", {"op": "create"}), "ok")
+        with patch.object(eda, "query", return_value=[row]), patch.object(
+            eda, "_launch", return_value='{"ok":true,"value":"ok"}'
+        ):
+            with self.assertRaisesRegex(ValueError, "禁止绕过"):
+                eda.provision("s", {"op": "create"})
+            self.assertEqual(eda.provision("s", {"op": "probe"}), "ok")
 
 
 if __name__ == "__main__":

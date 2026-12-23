@@ -18,10 +18,9 @@ import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
-from urllib.request import urlopen
 
 DOWNLOAD = "https://lceda.cn/page/download"
-BASELINE = (4, 1, 128)  # 2026-12-17 官网推荐的专业版桌面安装包
+BASELINE = (4, 1, 128)  # 本技能已验证的最低本地版本
 MAC_APP = "/Applications/嘉立创EDA(专业版).app/Contents/MacOS/LCEDA-Pro"
 CLI = os.environ.get("LCEDA_CLI") or (
     MAC_APP if Path(MAC_APP).is_file() else shutil.which("lceda-pro") or MAC_APP
@@ -32,28 +31,17 @@ def version_text(version):
     return ".".join(map(str, version))
 
 
-@lru_cache(maxsize=1)
-def recommended():
-    try:
-        with urlopen(DOWNLOAD, timeout=6) as response:
-            page = response.read(2_000_000).decode("utf-8")
-        versions = re.findall(
-            r'data-url="/files/lceda-pro-(?:mac|windows|linux)-[a-z0-9]+-(\d+)\.(\d+)\.(\d+)\.(?:exe|zip)"',
-            page,
-        )
-        if versions:
-            return max([BASELINE, *(tuple(map(int, v)) for v in versions)])
-    except (OSError, ValueError) as exc:
-        print(f"官网查询失败（{exc}）", file=sys.stderr)
-    print(f"未核实官网更新，使用已核实的推荐版本 {version_text(BASELINE)}", file=sys.stderr)
-    return BASELINE
-
-
 def _execute(args, timeout):
     """执行一条 CLI 命令，保留原始标准输出供解析。
 
     必须清掉 ELECTRON_RUN_AS_NODE，否则客户端会被当成 node 解释器。
     """
+    if args and args[0] == "invoke" and list(args) != ["invoke", "--help"]:
+        raise ValueError("禁止通用 invoke，请通过 schematic.py build 或 emit.py 执行排版")
+    return _launch(args, timeout)
+
+
+def _launch(args, timeout):
     env = {k: v for k, v in os.environ.items() if k != "ELECTRON_RUN_AS_NODE"}
     proc = subprocess.run(
         [CLI, *args], capture_output=True, text=True, env=env, timeout=timeout
@@ -65,11 +53,14 @@ def _execute(args, timeout):
 
 def check_version(actual, minimum):
     if actual < minimum:
-        raise ValueError(f"嘉立创 EDA 专业版 {version_text(actual)} 低于推荐版本 {version_text(minimum)}，请升级")
+        raise ValueError(f"嘉立创 EDA 专业版 {version_text(actual)} 低于技能最低版本 {version_text(minimum)}，请升级")
 
 
 @lru_cache(maxsize=1)
 def preflight():
+    from guard import check_runtime
+
+    check_runtime()
     executable = shutil.which(CLI)
     if not executable:
         raise ValueError("未找到可执行的嘉立创 CLI")
@@ -97,15 +88,17 @@ def preflight():
 
 
 def check_ready():
-    installed = preflight()
-    minimum = recommended()
-    check_version(installed, minimum)
-    return installed, minimum
+    """只校验本地安装与 CLI 能力，保留调用方使用的版本二元组。"""
+    return preflight(), BASELINE
 
 
 def _run(args: list[str], timeout: int = 120) -> str:
     if not args or args[0] == "activate" or (args[0].startswith("-") and args != ["--help"]):
         raise ValueError("禁止启动或激活可见窗口")
+    if args[0] == "invoke" and list(args) != ["invoke", "--help"]:
+        raise ValueError("禁止通用 invoke，请通过 schematic.py build 或 emit.py 执行排版")
+    if args[0] not in {"--help", "doctor", "doc", "session", "open", "format", "mode", "invoke"}:
+        raise ValueError("未支持的 CLI 命令")
     if args[0] == "open" and args != ["open", "--help"]:
         if args != ["open", "--headless", "true"] and not (
             len(args) == 5 and args[1] == "--path" and Path(args[2]).is_absolute()
@@ -145,7 +138,11 @@ def _first_json(text: str):
 
 
 def query(args, timeout=20):
-    data = _first_json(_run(args, timeout))
+    return _value(_run(args, timeout))
+
+
+def _value(output):
+    data = _first_json(output)
     if not data["ok"] or data.get("value") is None:
         raise ValueError(f"CLI 未返回有效结果 {str(data.get('error'))[:300]}")
     return data["value"]
@@ -182,41 +179,147 @@ def sessions():
             if isinstance(r, dict) and r.get("status") == "alive"]
 
 
+def _bundled(session, scripts, args, seconds, *, source=None, binding=None):
+    """Only adapter-owned programs. JSON arguments never become JavaScript."""
+    if (Path(__file__).resolve().parents[1] / "runtime-manifest.json").exists():
+        if scripts == ("ports",) or scripts == ("migrate",) and args.get("op") not in ("focus", "image", "vectors"):
+            raise ValueError("发布包只允许跨页只读操作")
+    if scripts == ("provision",) and args.get("op") in ("roots", "create"):
+        raise ValueError("禁止绕过项目目录创建工程")
+    if scripts == ("new_sheets",):
+        from guard import require_phase
+        from acceptance import regenerate
+        require_hidden(session)
+        expected = regenerate(args["plan"], source)
+        verified = authorize_build(*source)
+        active = require_phase("build")
+        if (verified.get("session") != session or verified.get("initial") != args["target"]
+                or expected.get("schema") != 5 or "targets" in active):
+            raise ValueError("分页未绑定本次新建工程")
+        args = dict(target=args["target"], names=[p["sheet"]["name"] for p in expected["pages"]])
+    if scripts == ("layout", "draw"):
+        from acceptance import regenerate
+        from measure import FIELDS
+
+        require_hidden(session)
+        expected = regenerate(args["action"]["plan"], source)
+        if args.get("fields") != FIELDS:
+            raise ValueError("新绘必须完整采集空白页基线")
+        pages = {}
+        if not expected.get("migrationFixture"):
+            verified = authorize_build(*source)
+        if expected.get("schema") == 5:
+            from guard import require_phase
+            targets = require_phase("build").get("targets", [])
+            if session != verified.get("session") or args["target"] not in targets:
+                raise ValueError("目标不属于本次新绘页集")
+            expected = expected["pages"][targets.index(args["target"])]
+            pages = dict(pages=[t["page"] for t in targets])
+        if expected.get("schema") == 4:
+            # Keep CLI arguments below the per-argument limit on long test boards.
+            expected = {k: expected[k] for k in ("schema", "parts", "wires", "flags", "appearance", "legend", "ports") if k in expected}
+            if len(expected["parts"]) > 50:
+                seconds = 180
+        # Preserve UTF-8 across the client's chunked CLI transport for large sheets.
+        args = dict(target=args["target"], fields=FIELDS, baseline=args["baseline"],
+                    action=dict(plan=json.dumps(expected, separators=(",", ":"), allow_nan=False), **pages))
+    elif scripts == ("layout", "emit"):
+        args = _local_request(session, args, source, binding)
+    elif scripts == ("layout",) and args.get("action"):
+        raise ValueError("只读采集禁止写入")
+    preflight()
+    if not isinstance(session, str) or not session or session.startswith("-"):
+        raise ValueError("无效会话")
+    command = ["invoke", "--session", session]
+    if scripts == ("svg",):
+        command += ["--code", "return await (await eda.sch_ManufactureData.getSvgFile('audit')).text();"]
+    elif scripts in (("library",), ("capture",), ("provision",), ("new_sheets",), ("ports",), ("migrate",)):
+        command += ["--code-file", str(Path(__file__).with_name(scripts[0] + ".js"))]
+    elif scripts in (("layout",), ("layout", "emit"), ("layout", "draw")):
+        command += ["--code", "".join(Path(__file__).with_name(s + ".js").read_text() for s in scripts)]
+    else:
+        raise ValueError("未知内置脚本")
+    if args is not None:
+        command += ["--args", json.dumps(args, separators=(",", ":"), allow_nan=False)]
+    command += ["--timeout", str(seconds * 1000)]
+    return _value(_launch(command, seconds + 10))
+
+
+def library(ids):
+    """Read single-unit symbol geometry in our own project-free headless session."""
+    if not ids or not all(isinstance(k, str) and re.fullmatch(r"C[0-9]+(?:@[0-9a-f]{32})?", k) for k in ids) or len(
+            {k.split("@")[0] for k in ids}) != len(ids):
+        raise ValueError("仅接受明确的立创料号，如 C12345")
+    known = {r["sessionId"] for r in query(["session", "list"])}
+    opened = query(["open", "--headless", "true"])
+    sid = opened["sessionId"]
+    if not sid or sid in known or opened.get("path") or opened.get("headless") is not True:
+        raise ValueError("未取得独立后台查库会话")
+
+    def check():
+        require_hidden(sid)
+        row, = [r for r in query(["session", "list"]) if r.get("sessionId") == sid]
+        if row.get("path"):
+            raise ValueError("查库会话已有工程，禁止继续")
+
+    check()
+    try:
+        return _bundled(sid, ("library",), {"ids": sorted(set(ids))}, 100)
+    finally:
+        check()
+        query(["session", "close", "--session", sid, "--destroy"])
+
+
 def invoke(session: str, args: dict):
     """仅运行随技能发布的只读脚本，不接受外部代码。"""
-    script = Path(__file__).with_name("capture.js")
-    return query(["invoke", "--session", session, "--code-file", str(script),
-                  "--args", json.dumps(args), "--timeout", "45000"], 50)
+    return _bundled(session, ("capture",), args, 45)
 
 
-def layout(session, args, *, binding=None):
-    """运行随技能发布的当前页几何读取或受限写入。"""
-    code = Path(__file__).with_name("layout.js").read_text()
-    if args.get("action"):
-        if binding is None:
-            require_hidden(session)
-        else:
-            binding.verify(session, args["target"])
-        code += Path(__file__).with_name("emit.js").read_text()
-    return query(["invoke", "--session", session, "--code", code,
-                  "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
+def layout(session, args, *, binding=None, source=None):
+    """局部写入必须可由原始快照、分组和设计重新预演。"""
+    if not args.get("action"):
+        result = _bundled(session, ("layout",), dict(args, asciiResult=True), 100)
+        return json.loads(result) if isinstance(result, str) else result
+    return _bundled(session, ("layout", "emit"), args, 100, source=source, binding=binding)
 
 
-def draw(session, args):
-    """Bundled empty-page builder; caller must verify isolated registration."""
-    code = Path(__file__).with_name("layout.js").read_text() + Path(__file__).with_name("draw.js").read_text()
-    require_hidden(session)
-    # Apply the same checks to direct adapter calls and the command-line builder.
-    from acceptance import ready
-    planned = args["action"]["plan"]
-    if planned.get("migrationFixture"):
-        from migrate import fixture
-        if planned != fixture():
-            raise ValueError("迁移夹具不符")
+def _local_request(session, args, source, binding):
+    if binding is None:
+        require_hidden(session)
     else:
-        ready(planned)
-    return query(["invoke", "--session", session, "--code", code,
-                  "--args", json.dumps(args, separators=(",", ":")), "--timeout", "100000"], 110)
+        binding.verify(session, args["target"])
+    from emit import preview, verified
+    from measure import FIELDS
+
+    if source is None or source[1] is None:
+        raise ValueError("缺局部排版预演输入，请使用 emit.py")
+    raw, plan, design = source
+    action = args["action"]
+    if action["op"] == "move" and plan.get("mode", "auto") == "auto":
+        from guard import check_move
+        check_move(raw, plan, design, action)
+    expected = preview(raw, plan, action["group"], action["op"], delta=action.get("delta"),
+                       net=action.get("net"), view=verified(raw, design))
+    request = dict(target=raw["target"], fields=FIELDS, baseline=raw["objects"], action=expected)
+    if args != request:
+        raise ValueError("局部操作与排版预演不符")
+    return request
+
+
+def authorize_build(spec, library, record):
+    """Protect real project creation even for callers importing build.py."""
+    from guard import require_build
+
+    return require_build(spec, library, record)
+
+
+def draw(session, args, *, source=None):
+    """Only dispatch geometry regenerated from the original design and library."""
+    return _bundled(session, ("layout", "draw"), args, 100, source=source)
+
+
+def new_sheets(session, target, plan, source):
+    return _bundled(session, ("new_sheets",), dict(target=target, plan=plan), 90, source=source)
 
 
 def rendered(session, raw):
@@ -227,8 +330,7 @@ def rendered(session, raw):
     require_hidden(session)
     if invoke(session, {}) != raw["target"]:
         raise ValueError("导出前页面变化")
-    code = "return await (await eda.sch_ManufactureData.getSvgFile('audit')).text();"
-    svg = query(["invoke","--session",session,"--code",code,"--timeout","60000"],70)
+    svg = _bundled(session, ("svg",), None, 60)
     if invoke(session, {}) != raw["target"]:
         raise ValueError("导出后页面变化")
     canvas = dict(w=[dict(primitiveId=w["PrimitiveId"],net=w["Net"],line=w["Line"])
@@ -238,17 +340,13 @@ def rendered(session, raw):
 
 def provision(session, args):
     require_hidden(session)
-    return query(["invoke", "--session", session, "--code-file",
-                  str(Path(__file__).with_name("provision.js")), "--args", json.dumps(args),
-                  "--timeout", "60000"], 65)
+    return _bundled(session, ("provision",), args, 60)
 
 
 def ports_probe(session, args):
     """Dedicated new-project two-page port semantics probe, not a migration API."""
     require_hidden(session)
-    return query(["invoke", "--session", session, "--code-file",
-                  str(Path(__file__).with_name("ports.js")), "--args", json.dumps(args),
-                  "--timeout", "100000"], 110)
+    return _bundled(session, ("ports",), args, 100)
 
 
 if __name__ == "__main__":
@@ -256,7 +354,7 @@ if __name__ == "__main__":
         installed, minimum = check_ready()
     except (OSError, ValueError, subprocess.SubprocessError, plistlib.InvalidFileException) as exc:
         sys.exit(f"任务已停止，嘉立创 CLI 检查失败（{CLI}）{exc}。请检查 LCEDA_CLI 或安装/升级专业版 {DOWNLOAD}")
-    print(f"CLI {CLI}，App {version_text(installed)}，推荐 {version_text(minimum)}，支持无头模式")
+    print(f"本地检查通过，CLI {CLI}，版本 {version_text(installed)}，最低要求 {version_text(minimum)}，支持无头模式")
     if sys.argv[1:] == ["--check"]:
         sys.exit(0)
     for cls, method in [
@@ -271,9 +369,7 @@ if __name__ == "__main__":
 
 def migration(session, args):
     require_hidden(session)
-    return query(["invoke", "--session", session, "--code-file",
-                  str(Path(__file__).with_name("migrate.js")), "--args", json.dumps(args),
-                  "--timeout", "90000"], 100)
+    return _bundled(session, ("migrate",), args, 90)
 
 
 def validate_sheet(path):

@@ -1,5 +1,6 @@
 {
   "schema": "topology-v1",
+  "layout": "columns-v1",
   "project": "AXP2101-layout-test",
   "confirmed": true,
   "purpose": "合成排版测试，参数与连接仅供图形回归，未经电气设计验证",

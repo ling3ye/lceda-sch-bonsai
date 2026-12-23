@@ -1,0 +1,8 @@
+{
+  "schema":"electrical-v1","source":"Memory board, independent bench acceptance fixture revision A",
+  "parts":{"U7":"ic","C1":"capacitor","R1":"resistor","R2":"resistor","J1":"connector","TP1":"testpoint","TP2":"testpoint"},
+  "connections":{"U7.1":"GND","U7.2":"GND","U7.3":"GND","U7.4":"GND","U7.5":"MEM_SDA","U7.6":"MEM_SCL","U7.7":"GND","U7.8":"VCC","R1.1":"VCC","R1.2":"MEM_SDA","R2.1":"VCC","R2.2":"MEM_SCL","J1.3":"MEM_SDA","J1.4":"MEM_SCL"},
+  "testpoints":["MEM_SDA","MEM_SCL"],"ports":["VCC","GND","MEM_SDA","MEM_SCL"],"dnp":[],
+  "values":{"R1":"2.2kΩ","R2":"2.2kΩ","C1":"0.1µF"},
+  "bypass":{"U7.8":{"net":"VCC","min_uF":0.1}}
+}

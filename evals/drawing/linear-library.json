@@ -1,0 +1,1465 @@
+{
+  "AXP2101": {
+    "device": {
+      "uuid": "14da156487e4417ea255a1ca8aae1558",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "AXP2101",
+      "symbol": {
+        "type": 2,
+        "uuid": "91fc5f9d448845ee8af5f5203cdce686",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "AXP2101"
+      },
+      "footprint": {
+        "uuid": "1ea3c671c1bf4f74b2cd213bf2ecf703",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "QFN-40_L5.0-W5.0-P0.40-TL-EP3.4"
+      },
+      "otherProperty": {
+        "Supplier Part": "C3036461",
+        "Manufacturer Part": "AXP2101",
+        "Designator": "U?",
+        "Name": "={Manufacturer Part}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e2",
+          "pinNumber": "1",
+          "pinName": "CHGLED",
+          "x": -115,
+          "y": 95,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e6",
+          "pinNumber": "2",
+          "pinName": "VREF",
+          "x": -115,
+          "y": 85,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "3",
+          "pinName": "GND",
+          "x": -115,
+          "y": 75,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e14",
+          "pinNumber": "4",
+          "pinName": "FB3",
+          "x": -115,
+          "y": 65,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e18",
+          "pinNumber": "5",
+          "pinName": "LX3",
+          "x": -115,
+          "y": 55,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e22",
+          "pinNumber": "6",
+          "pinName": "VIN3",
+          "x": -115,
+          "y": 45,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e26",
+          "pinNumber": "7",
+          "pinName": "VIN4",
+          "x": -115,
+          "y": 35,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e30",
+          "pinNumber": "8",
+          "pinName": "LX4",
+          "x": -115,
+          "y": 25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e34",
+          "pinNumber": "9",
+          "pinName": "FB4",
+          "x": -115,
+          "y": 15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e38",
+          "pinNumber": "10",
+          "pinName": "CPULDOS",
+          "x": -115,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e42",
+          "pinNumber": "11",
+          "pinName": "DLDO2/DC4SW",
+          "x": -115,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e46",
+          "pinNumber": "12",
+          "pinName": "BLDO1",
+          "x": -115,
+          "y": -15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e50",
+          "pinNumber": "13",
+          "pinName": "BLDOIN",
+          "x": -115,
+          "y": -25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e54",
+          "pinNumber": "14",
+          "pinName": "BLDO2",
+          "x": -115,
+          "y": -35,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e58",
+          "pinNumber": "15",
+          "pinName": "ALDO4",
+          "x": -115,
+          "y": -45,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e62",
+          "pinNumber": "16",
+          "pinName": "ALDO3",
+          "x": -115,
+          "y": -55,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e66",
+          "pinNumber": "17",
+          "pinName": "ALDOIN",
+          "x": -115,
+          "y": -65,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e70",
+          "pinNumber": "18",
+          "pinName": "ALDO1",
+          "x": -115,
+          "y": -75,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e74",
+          "pinNumber": "19",
+          "pinName": "ALDO2",
+          "x": -115,
+          "y": -85,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e78",
+          "pinNumber": "20",
+          "pinName": "DLDO1/DC1SW",
+          "x": -115,
+          "y": -95,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e82",
+          "pinNumber": "21",
+          "pinName": "FB1",
+          "x": 115,
+          "y": -95,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e86",
+          "pinNumber": "22",
+          "pinName": "LX1",
+          "x": 115,
+          "y": -85,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e90",
+          "pinNumber": "23",
+          "pinName": "VIN1",
+          "x": 115,
+          "y": -75,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e94",
+          "pinNumber": "24",
+          "pinName": "VIN2",
+          "x": 115,
+          "y": -65,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e98",
+          "pinNumber": "25",
+          "pinName": "LX2",
+          "x": 115,
+          "y": -55,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e102",
+          "pinNumber": "26",
+          "pinName": "FB2",
+          "x": 115,
+          "y": -45,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e106",
+          "pinNumber": "27",
+          "pinName": "VBACKUP",
+          "x": 115,
+          "y": -35,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e110",
+          "pinNumber": "28",
+          "pinName": "VRTC",
+          "x": 115,
+          "y": -25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e114",
+          "pinNumber": "29",
+          "pinName": "PWROK",
+          "x": 115,
+          "y": -15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e118",
+          "pinNumber": "30",
+          "pinName": "PWRON",
+          "x": 115,
+          "y": -5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e122",
+          "pinNumber": "31",
+          "pinName": "TS",
+          "x": 115,
+          "y": 5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e126",
+          "pinNumber": "32",
+          "pinName": "GPIO1/FB5/RTC/LDO2",
+          "x": 115,
+          "y": 15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e130",
+          "pinNumber": "33",
+          "pinName": "BAT",
+          "x": 115,
+          "y": 25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e134",
+          "pinNumber": "34",
+          "pinName": "VSYS",
+          "x": 115,
+          "y": 35,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e138",
+          "pinNumber": "35",
+          "pinName": "SW",
+          "x": 115,
+          "y": 45,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e142",
+          "pinNumber": "36",
+          "pinName": "VMID",
+          "x": 115,
+          "y": 55,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e146",
+          "pinNumber": "37",
+          "pinName": "VBUS",
+          "x": 115,
+          "y": 65,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e150",
+          "pinNumber": "38",
+          "pinName": "IRQ",
+          "x": 115,
+          "y": 75,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e154",
+          "pinNumber": "39",
+          "pinName": "SDA",
+          "x": 115,
+          "y": 85,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e158",
+          "pinNumber": "40",
+          "pinName": "SCK",
+          "x": 115,
+          "y": 95,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e162",
+          "pinNumber": "41",
+          "pinName": "EP",
+          "x": 0,
+          "y": 115,
+          "rotation": 90,
+          "side": "top",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -105,
+        "minY": -105,
+        "maxX": 105,
+        "maxY": 105
+      },
+      "uuid": "91fc5f9d448845ee8af5f5203cdce686"
+    }
+  },
+  "MWSA0402S-1R0MT": {
+    "device": {
+      "uuid": "78f8939a77564cf08cc2adc37c187b15",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "MWSA0402S-1R0MT",
+      "symbol": {
+        "type": 2,
+        "uuid": "ddb38ae004b24d8b8a607d68e9c5da42",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "MWSA0402S-1R0MT"
+      },
+      "footprint": {
+        "uuid": "51831c2b6f5243959894cc17f7d2eab8",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "IND-SMD_L4.4-W4.2"
+      },
+      "otherProperty": {
+        "Supplier Part": "C408332",
+        "Manufacturer Part": "MWSA0402S-1R0MT",
+        "Designator": "L?",
+        "Name": "={Manufacturer Part}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 3,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 3,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -17.40030749080188,
+        "minY": -4.8329037129996895,
+        "maxX": 17.182740634441018,
+        "maxY": 0.4453213224481444
+      },
+      "uuid": "ddb38ae004b24d8b8a607d68e9c5da42"
+    }
+  },
+  "CL21A106KAYNNNE_C15850": {
+    "device": {
+      "uuid": "8c1f4a9e9d204b148b36ce719c891bd1",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "CL21A106KAYNNNE_C15850",
+      "symbol": {
+        "type": 2,
+        "uuid": "5f9529790e034d94aefbb6c46308260a",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A106KAYNNNE"
+      },
+      "footprint": {
+        "uuid": "ccb32feceadc4298b406326a506ce8e7",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "C0805"
+      },
+      "otherProperty": {
+        "Supplier Part": "C15850",
+        "Manufacturer Part": "CL21A106KAYNNNE",
+        "Designator": "C?",
+        "Value": "10uF",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10.5,
+        "minY": -8.5,
+        "maxX": 10.5,
+        "maxY": 8.5
+      },
+      "uuid": "5f9529790e034d94aefbb6c46308260a"
+    }
+  },
+  "CL21A226MAQNNNE": {
+    "device": {
+      "uuid": "159c3da60be9490abf4e97599788a0d5",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "CL21A226MAQNNNE",
+      "symbol": {
+        "type": 2,
+        "uuid": "a945ad0780e84529829fad9eef7941b6",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL21A226MAQNNNE"
+      },
+      "footprint": {
+        "uuid": "ccb32feceadc4298b406326a506ce8e7",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "C0805"
+      },
+      "otherProperty": {
+        "Supplier Part": "C45783",
+        "Manufacturer Part": "CL21A226MAQNNNE",
+        "Designator": "C?",
+        "Value": "22uF",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e4",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10.5,
+        "minY": -8.5,
+        "maxX": 10.5,
+        "maxY": 8.5
+      },
+      "uuid": "a945ad0780e84529829fad9eef7941b6"
+    }
+  },
+  "0603WAF1001T5E": {
+    "device": {
+      "uuid": "18db11499a04403ba8c98e2f7a687fbc",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "0603WAF1001T5E",
+      "symbol": {
+        "type": 2,
+        "uuid": "25bf754adc304483add0d0d9357319e3",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1001T5E"
+      },
+      "footprint": {
+        "uuid": "50b4943912284dab97752312e589e9e2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "R0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C21190",
+        "Manufacturer Part": "0603WAF1001T5E",
+        "Designator": "R?",
+        "Value": "1kΩ",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      },
+      "uuid": "25bf754adc304483add0d0d9357319e3"
+    }
+  },
+  "HX_R_002(RED)": {
+    "device": {
+      "uuid": "014a9ccd99e54265a76ae6944f06fe56",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "HX_R_002(RED)",
+      "symbol": {
+        "type": 2,
+        "uuid": "94462966cd444d11bd0f7c36256747a9",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "HX_R_002(RED)"
+      },
+      "footprint": {
+        "uuid": "4c8396db0cd94d7db77f46f95fbcc9f6",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "LED0603-R-RD_RED"
+      },
+      "otherProperty": {
+        "Supplier Part": "C9900010499",
+        "Manufacturer Part": "HX_R_002(RED)",
+        "Designator": "LED?",
+        "Name": "={Manufacturer Part}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "C",
+          "x": 20,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 15,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "1",
+          "pinName": "A",
+          "x": -20,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 15,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -5.5,
+        "minY": -9.5,
+        "maxX": 9.5,
+        "maxY": 16.5
+      },
+      "uuid": "94462966cd444d11bd0f7c36256747a9"
+    }
+  },
+  "CL10A225KO8NNNC": {
+    "device": {
+      "uuid": "6190094a031a4d0abfa2344d5a476e28",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "CL10A225KO8NNNC",
+      "symbol": {
+        "type": 2,
+        "uuid": "0a34d8376e93480098d57d024896cc28",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL10A225KO8NNNC"
+      },
+      "footprint": {
+        "uuid": "76d6c29a47804db487f8a92b2621751b",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "C0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C23630",
+        "Manufacturer Part": "CL10A225KO8NNNC",
+        "Designator": "C?",
+        "Value": "2.2uF",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -15,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 15,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -5.5,
+        "minY": -8.5,
+        "maxX": 5.5,
+        "maxY": 8.5
+      },
+      "uuid": "0a34d8376e93480098d57d024896cc28"
+    }
+  },
+  "HDR-M_2.54_1x2P": {
+    "device": {
+      "uuid": "eab4a8150b6d4918927e38d645cd50f2",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "HDR-M_2.54_1x2P",
+      "symbol": {
+        "type": 2,
+        "uuid": "817a2b12f1f8444aa9dd23951b703391",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "210S-1*2P L=11.6MMGold-plated black"
+      },
+      "footprint": {
+        "uuid": "f8790065914e4d75b82d300fa5733686",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "HDR-TH_2P-P2.54-V-M-1"
+      },
+      "otherProperty": {
+        "Designator": "H?",
+        "Supplier Part": "C124375",
+        "Name": ""
+      }
+    },
+    "geometry": {
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": -20,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -15,
+        "maxX": 20,
+        "maxY": 15
+      },
+      "uuid": "817a2b12f1f8444aa9dd23951b703391"
+    }
+  },
+  "0603WAF1002T5E": {
+    "device": {
+      "uuid": "b948db94476e4027ac8953235755ec96",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "0603WAF1002T5E",
+      "symbol": {
+        "type": 2,
+        "uuid": "e23085a8f904493eb2ce369cbc1b267c",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF1002T5E"
+      },
+      "footprint": {
+        "uuid": "50b4943912284dab97752312e589e9e2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "R0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C25804",
+        "Manufacturer Part": "0603WAF1002T5E",
+        "Designator": "R?",
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "e23085a8f904493eb2ce369cbc1b267c",
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      }
+    }
+  },
+  "0603WAF5100T5E": {
+    "device": {
+      "uuid": "33a3102241ba4ff69c357d325e1097f2",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "0603WAF5100T5E",
+      "symbol": {
+        "type": 2,
+        "uuid": "1a653455b77142e0ade5771865651854",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF5100T5E"
+      },
+      "footprint": {
+        "uuid": "50b4943912284dab97752312e589e9e2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "R0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C23193",
+        "Manufacturer Part": "0603WAF5100T5E",
+        "Designator": "R?",
+        "Value": "510Ω",
+        "Tolerance": "±1%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "1a653455b77142e0ade5771865651854",
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      }
+    }
+  },
+  "0603WAF2201T5E": {
+    "device": {
+      "uuid": "98df714a70bd4b05a6b4009c95d1c8aa",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "0603WAF2201T5E",
+      "symbol": {
+        "type": 2,
+        "uuid": "47f5fbfdeb1b47d1892134fc19994816",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF2201T5E"
+      },
+      "footprint": {
+        "uuid": "50b4943912284dab97752312e589e9e2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "R0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C4190",
+        "Manufacturer Part": "0603WAF2201T5E",
+        "Designator": "R?",
+        "Value": "2.2kΩ",
+        "Tolerance": "±1%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "47f5fbfdeb1b47d1892134fc19994816",
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      }
+    }
+  },
+  "0603WAF0000T5E": {
+    "device": {
+      "uuid": "fc38f436091b49a696be03a7955956ed",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "0603WAF0000T5E",
+      "symbol": {
+        "type": 2,
+        "uuid": "43176f66ee384f75aaae3d2a44b56c54",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "0603WAF0000T5E"
+      },
+      "footprint": {
+        "uuid": "50b4943912284dab97752312e589e9e2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "R0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C21189",
+        "Manufacturer Part": "0603WAF0000T5E",
+        "Designator": "R?",
+        "Value": "0Ω",
+        "Tolerance": "±1%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "43176f66ee384f75aaae3d2a44b56c54",
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      }
+    }
+  },
+  "CC0603KRX7R9BB104": {
+    "device": {
+      "uuid": "96b39256cc3f4d80bd3b503deb4f3328",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "CC0603KRX7R9BB104",
+      "symbol": {
+        "type": 2,
+        "uuid": "061a2c804ac94030b09af596bddca03c",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CC0603KRX7R9BB104"
+      },
+      "footprint": {
+        "uuid": "76d6c29a47804db487f8a92b2621751b",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "C0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C14663",
+        "Manufacturer Part": "CC0603KRX7R9BB104",
+        "Designator": "C?",
+        "Value": "100nF",
+        "Tolerance": "±10%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "061a2c804ac94030b09af596bddca03c",
+      "pins": [
+        {
+          "pinId": "e1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10.5,
+        "minY": -8.5,
+        "maxX": 10.5,
+        "maxY": 8.5
+      }
+    }
+  },
+  "1206W4F100MT5E": {
+    "device": {
+      "uuid": "ec2f90a0dfe343c6a336b18b93bad157",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "1206W4F100MT5E",
+      "symbol": {
+        "type": 2,
+        "uuid": "c505342d84b54f958eec9130966994c9",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "1206W4F100MT5E"
+      },
+      "footprint": {
+        "uuid": "5a1c051c2d374964995f659053b54f02",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "R1206"
+      },
+      "otherProperty": {
+        "Supplier Part": "C127703",
+        "Manufacturer Part": "1206W4F100MT5E",
+        "Designator": "R?",
+        "Value": "10mΩ",
+        "Tolerance": "±1%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "c505342d84b54f958eec9130966994c9",
+      "pins": [
+        {
+          "pinId": "e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      }
+    }
+  },
+  "CL10B102KB8NNNC": {
+    "device": {
+      "uuid": "f7218f4330f6417aa864e05da749dbcb",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "CL10B102KB8NNNC",
+      "symbol": {
+        "type": 2,
+        "uuid": "180aa4ad4ea946b88ba105d04675e8cf",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL10B102KB8NNNC"
+      },
+      "footprint": {
+        "uuid": "76d6c29a47804db487f8a92b2621751b",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "C0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C1588",
+        "Manufacturer Part": "CL10B102KB8NNNC",
+        "Designator": "C?",
+        "Value": "1nF",
+        "Tolerance": "±10%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "180aa4ad4ea946b88ba105d04675e8cf",
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -15,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 15,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -5.5,
+        "minY": -8.5,
+        "maxX": 5.5,
+        "maxY": 8.5
+      }
+    }
+  },
+  "CL10A105KB8NNNC": {
+    "device": {
+      "uuid": "f4744ff7405a46a48e360c2c6fadeca3",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "CL10A105KB8NNNC",
+      "symbol": {
+        "type": 2,
+        "uuid": "e92a0c4e0c82442c95b9f681928ac7a5",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CL10A105KB8NNNC"
+      },
+      "footprint": {
+        "uuid": "76d6c29a47804db487f8a92b2621751b",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "C0603"
+      },
+      "otherProperty": {
+        "Supplier Part": "C15849",
+        "Manufacturer Part": "CL10A105KB8NNNC",
+        "Designator": "C?",
+        "Value": "1uF",
+        "Tolerance": "±10%",
+        "Name": "={Value}"
+      }
+    },
+    "geometry": {
+      "uuid": "e92a0c4e0c82442c95b9f681928ac7a5",
+      "pins": [
+        {
+          "pinId": "e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -10.5,
+        "minY": -8.5,
+        "maxX": 10.5,
+        "maxY": 8.5
+      }
+    }
+  },
+  "TS-1088-TZ25HBM": {
+    "device": {
+      "uuid": "6f09fd9ca6b8474cb822eb52515ae681",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "TS-1088-TZ25HBM",
+      "symbol": {
+        "type": 2,
+        "uuid": "f82f5fde420b4265add50f5a269ae6c7",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "TS-1088-TZ25HBM"
+      },
+      "footprint": {
+        "uuid": "db3bfeef71f34042ae3f17175e607d63",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "SW-SMD_L3.9-W3.0_TS-1088-AR02026"
+      },
+      "otherProperty": {
+        "Supplier Part": "C55079546",
+        "Manufacturer Part": "TS-1088-TZ25HBM",
+        "Designator": "SW?",
+        "Name": "={Manufacturer Part}"
+      }
+    },
+    "geometry": {
+      "uuid": "f82f5fde420b4265add50f5a269ae6c7",
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -30,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 30,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": -20.5,
+        "minY": -7.5,
+        "maxX": 20.5,
+        "maxY": 0.5000000000000004
+      }
+    }
+  },
+  "5019": {
+    "device": {
+      "uuid": "cc49be1026e24993bb15196c3cd745ea",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "name": "5019",
+      "symbol": {
+        "type": 2,
+        "uuid": "390b5c111e0b4b1ebdcc4bc9ea5c7546",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "5019"
+      },
+      "footprint": {
+        "uuid": "1f7e4513648a47b2920e362554e59478",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "name": "CONN-SMD_5019"
+      },
+      "otherProperty": {
+        "Supplier Part": "C238131",
+        "Manufacturer Part": "5019",
+        "Designator": "TP?",
+        "Name": "={Manufacturer Part}"
+      }
+    },
+    "geometry": {
+      "uuid": "390b5c111e0b4b1ebdcc4bc9ea5c7546",
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -10,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "bodyBBox": {
+        "minX": 1,
+        "minY": -2,
+        "maxX": 5,
+        "maxY": 2
+      }
+    }
+  }
+}

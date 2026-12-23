@@ -62,7 +62,7 @@ def legend(plan):
     for i, mm in enumerate(plan['mm']):
         level = i+1
         used = any(s['level'] == level for s in rows)
-        role = plan['uses'][i] if used else '未使用'
+        role = plan['uses'][i] if used or plan.get('projectLegend') else '未使用'
         require(named(role) and (not used or role != '未使用'), '缺等级用途')
         a, y = x + 205*(i//5), top-28-13*(i%5)
         size = 9 if expanded else 6.5

@@ -82,6 +82,9 @@ def audit(raw, plan):
                 require(row["Value"] == host["Net"], f"标签与导线网名不符 {key}")
                 names.append([row["Value"], row["X"], row["Y"]] if composite else row["Value"])
             texts[key] = box
+    # Net ports have their names on wires. A local flag can share the
+    # same net, but only the flag itself has a visible Name attribute.
+    power_flags = {(n, x, y) for kind, n, x, y in plan["flags"] if kind == "Power"}
     for k in bodies:
         obj = objs[k]
         if obj["ComponentType"] == "part":
@@ -96,8 +99,9 @@ def audit(raw, plan):
                 ),
                 ref + " 缺可见参数",
             )
-        elif obj["Net"] in {n for kind, n, x, y in plan["flags"] if kind == "Power"}:
-            require((k, "Name", obj["Net"]) in displayed, "缺电源轨名")
+        elif (obj["ComponentType"] == "netflag"
+              and (obj["Net"], obj["X"], obj["Y"]) in power_flags):
+            require((k, "Name", obj["Net"]) in displayed, "缺电源轨名 " + obj["Net"])
     require(len(bar_boxes) == 10, "图例示意条数量不符")
     require(not expected, f"缺功能标题或通道标注 {expected}")
     require(
@@ -124,7 +128,7 @@ def audit(raw, plan):
     for k, box in texts.items():
         for w, a, z in wires:
             # A net label is anchored on its own line.
-            if objs[k]["kind"] == "Attribute" and parent(objs[k]) == w:
+            if objs[k]["kind"] == "Attribute" and parent(objs[k]) == w and "anchors" not in layout:
                 continue
             pad = (objs[w]["LineWidth"] or 1) / 2
             path = [

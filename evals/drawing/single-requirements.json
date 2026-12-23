@@ -1,0 +1,1 @@
+{"schema":"electrical-v1","source":"Independent LED bench test requirements","parts":{"J1":"connector","D2":"led","R7":"resistor","C3":"capacitor"},"connections":{"J1.1":"VCC","J1.2":"GND","R7.1":"VCC","R7.2":"N17","D2.1":"N17","D2.2":"GND","C3.1":"VCC","C3.2":"GND"},"testpoints":[],"dnp":[],"values":{"R7":"1kΩ","C3":"100nF"}}

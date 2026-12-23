@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
+from plan_cases import setUpModule, tearDownModule
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -141,6 +142,19 @@ class Readback(unittest.TestCase):
         self.assertEqual(
             result["appearance"]["visibleWireNames"], ["N" + str(i) for i in range(17, 25)]
         )
+
+    def test_port_sharing_flag_net_has_no_second_name_attribute(self):
+        import appearance
+        from measure import parent
+        self.o["peer"] = dict(PrimitiveId="peer", kind="Component", ComponentType="netport",
+                              Net="VCC", X=620, Y=760, box=[615,755,625,765])
+        appearance.audit(self.raw, self.plan)
+        flag = next(k for k, row in self.o.items()
+                    if row.get("ComponentType") == "netflag" and row["Net"] == "VCC")
+        label = next(row for row in self.o.values() if row.get("Key") == "Name" and parent(row) == flag)
+        label["ValueVisible"] = False
+        with self.assertRaisesRegex(ValueError, "缺电源轨名 VCC"):
+            appearance.audit(self.raw, self.plan)
 
     def test_obscured_designator(self):
         r = next(r for r in self.o.values() if r.get("Value") == "J1")

@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from copy import deepcopy
@@ -5,9 +6,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from plan_cases import setUpModule, tearDownModule
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import widths
+import review
 from build import build
 from draw import plan, svg
 from groups import read
@@ -19,6 +22,7 @@ class Widths(unittest.TestCase):
         self.spec = read(data/'single-widths.json')
         self.library = read(data/'library.json')
         self.p = plan(self.spec,self.library)
+        self.review, _ = review.evaluate(self.spec, self.library, self.p, read(data/'single-requirements.json'))
         self.w = self.p['widthPlan']
         g = self.p['legend']
         self.objects = [
@@ -40,7 +44,7 @@ class Widths(unittest.TestCase):
             with self.subTest(missing=missing), patch('build.eda') as client:
                 client.has_api.side_effect = lambda kind, op: kind != 'SCH_Primitive' + missing
                 with self.assertRaisesRegex(ValueError, '缺图例'):
-                    build(self.spec, self.library, 'SchBeauty-Stage4-Offline', Path('unused'))
+                    build(self.spec, self.library, 'SchBeauty-Stage4-Offline', Path('unused'), review=self.review)
                 client.query.assert_not_called()
 
     @patch('build.eda')
@@ -53,36 +57,34 @@ class Widths(unittest.TestCase):
             folder = root / 'job'
             target = dict(project='demo', schematic='sch', page='p')
             row = dict(sessionId='draw', path=str(path), headless=True, origin='cli', status='alive')
-            client.query.side_effect = [dict(sessionId='init', headless=True), {}, row, {}]
 
             def provision(session, args):
-                if args['op'] == 'roots':
-                    return [str(root)]
-                if args['op'] == 'create':
-                    path.parent.mkdir()
-                    path.touch()
-                    return dict(roots=[str(root)], project='demo')
                 if args['op'] == 'probe':
-                    return dict(project='demo', pages=['p'])
-                self.assertEqual(args['op'], 'setup')
+                    return dict(project='demo', pages=[dict(uuid='p')])
+                self.assertEqual(args, dict(op='setup', project='demo', fresh=True))
+                index = read(path)
+                index["profile"].update(schematics={"sch": {}}, sheets={"p": {"schematic_uuid": "sch"}})
+                path.write_text(json.dumps(index))
                 return target
 
+            client.authorize_build.return_value = dict(report={})
             client.provision.side_effect = provision
             client.draw.return_value = dict(created=[])
             before = dict(path=str(path), target=target, objects={})
             self.objects[0]['X'] += 1
             after = dict(before, objects={str(i): obj for i, obj in enumerate(self.objects)})
             collect.side_effect = [before, after]
-            # isolated() uses emit.eda, separate from the patched build.eda reference.
-            with patch('emit.eda.query', return_value=[row]), self.assertRaisesRegex(ValueError, '移位'):
-                build(self.spec, self.library, name, folder)
+            with patch('guard.authorized'), patch('edit_session.eda.query', side_effect=[[], row, [row], [row], [row], {}]) as query, \
+                    self.assertRaisesRegex(ValueError, '移位'):
+                build(self.spec, self.library, name, folder, review=self.review, project_dir=path.parent)
+            self.assertEqual(query.call_args_list[1].args[0], ['open', '--path', str(path), '--headless', 'true'])
             client.draw.assert_called_once()
             session, payload = client.draw.call_args.args
             self.assertEqual((session, payload['target']), ('draw', target))
             self.assertEqual(payload['action']['plan'], self.p)
             self.assertFalse(read(folder / 'incomplete.json')['complete'])
             self.assertFalse((folder / 'result.json').exists())
-            self.assertEqual(client.query.call_args.args[0], ['session','close','--session','draw','--destroy'])
+            self.assertEqual(query.call_args.args[0], ['session','close','--session','draw','--destroy'])
 
     def test_full_legend_and_report(self):
         self.assertIn('10 级',widths.audit(self.w,self.after))

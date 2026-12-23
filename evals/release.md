@@ -11,14 +11,18 @@
 
 早期八路回读中，VCC 和 GND 在导线上各显示 11 次。新版仅隐藏这两条连续公共轨上的导线名称，保留电源地符号与电气网名。首次测试发现连接器位号和电源名与自身符号各重叠 0.5 单位。调整为按实测边界留出间隔后，在新的测试工程通过。完整失败现场留在本机，未随技能分发。
 
+## 对话目录新建验收
+
+4.1.128 半离线模式下，在含中文和空格、已有 docs/ 的工作目录执行单路样例。省略 --project-dir 和 --name，预览与日志放入 .bonsai/。工程索引直接位于工作目录，客户端自动生成 P1。保存、关闭并按同一路径重开后，4 件、8 脚、3 网及 38 项文字核对通过。该测试仅覆盖目录与单路模板。
+
 ## 离线复现
 
 从技能根目录运行。输出目录必须尚不存在。eight-readback.json 来自八路重开包，仅保留验收所需字段，已替换工程、图页和图元标识、移除路径及隐藏属性。只能做离线回归，不能用作写入基线、真实客户端身份或用户设计。
 
 ```sh
-python3 scripts/schematic.py preview evals/drawing/eight-widths.json evals/drawing/library.json --out out/demo
+python3 scripts/schematic.py preview evals/drawing/eight-widths.json evals/drawing/library.json --out "$HOME"/bonsai-results/demo
 python3 scripts/schematic.py verify evals/drawing/eight-widths.json evals/drawing/library.json --after evals/drawing/eight-readback.json
-python3 scripts/schematic.py layout evals/layout/page.json evals/layout/module.json --design evals/layout/design.json --out out/moves
+python3 scripts/schematic.py layout evals/layout/page.json evals/layout/module.json --design evals/layout/design.json --out "$HOME"/bonsai-results/moves
 python3 -m unittest discover -s tests
 python3 tests/test_pack.py
 node --test tests/test_*_js.js
@@ -32,3 +36,52 @@ node --test tests/test_*_js.js
 - 碰撞检查使用客户端回读的可见位号、参数、说明、图例、符号、导线。库符号内部脚名和脚号按库定义保留，未对内部字形逐个做碰撞判定。超长文字可能在回读时才被拒绝。
 - 只对已有图的指定分组生成移动预演。预演结果受输入快照和操作顺序限制，不能批量写回整页。
 - 旧阶段记录反映当时的命令和样例。无完整线宽的旧设计只允许预览。旧版回读包缺新版外观或线宽证据时不能通过当前新绘验收。
+
+## AXP2101 线性版单页回归
+
+2026-12-22 在 macOS、专业版 4.1.128 半离线模式下运行[旧版线性测试板回归](drawing/linear.md)。首轮发现两个按键中间网标签压住开关，按实测文字宽度增加预留间距。新版用独立工程保存并重开，核对 74 件、164 脚、38 网、213 条实际线段和 301 项文字。RP11 和 RP13 的 AddIntoBom、AddIntoPcb 均为 true，RP12 为 false、true。该记录验证脚本、客户端回读与图面，不代表物料适用性、实物功能或特定小模型自主完成率。
+
+![单页线性测试板重开导出](drawing/linear.png)
+
+## v1.5.0 跨芯片单页回归
+
+2026-12-23 使用嘉立创 EDA 专业版 4.1.128。在开发仓库下的独立测试目录中，两个项目都经过识别、预览、评审、新建、保存、关闭、按路径重开和回读。已查看实际 PNG，核对图框、接口、去耦、按键与采样标签。程序从逐脚连接分组，不读取型号对应的默认电路。
+
+| 输入与实际导出 | 器件 | 引脚 | 网络 | 导出线段 | 文字 | 重开核对 |
+|---|---:|---:|---:|---:|---:|---|
+| [EEPROM 逐件表](drawing/eeprom-pins.json) · [导出图](drawing/eeprom.png) | 7 | 20 | 4 | 23 | 56 | 一致 |
+| [线性充电逐脚表](drawing/linear.json) · [导出图](drawing/linear-v1.5.png) | 74 | 164 | 38 | 210 | 305 | 一致 |
+
+第一组经 library 读取真实符号，用 prepare 生成输入。四脚排针、两个测试点和两路总线上拉无需电源转换通道。第二组测试 23 个测试点、两组按键、五路反馈、独立上拉电源和空贴电阻。额外的合成输入覆盖非标准脚名、多个芯片、三按键、混合上拉电源和六个接口。两份图只验证绘制、保存和回读，未测硬件性能或小模型自主完成率。
+
+## v1.8.0 功能分页回归
+
+2026-12-23 在 macOS、专业版 4.1.128 下，用解压后的运行包在独立测试目录执行 `auto`。每个样例只有一个工程和一张原理图，包含多张 A4 图页。保存和重开各采集一次，再对重开包独立运行 `verify`。两组均通过，并逐页查看了实际 PNG。
+
+| 样例 | 页序 | 器件 / 脚 / 网 | 各页导出线段 | 各页文字检查 |
+|---|---|---|---|---|
+| 双芯片开发板排版夹具 | USB 与电源转换、主控与扩展接口 | 37 / 197 / 56 | 51、160 | 102、204 |
+| 存储接口夹具 | 存储与去耦、外部接口、总线测量 | 7 / 20 / 4 | 17、6、4 | 50、38、36 |
+
+第一组保留 50 脚排针、两条连接器下拉、两颗按键和全部 16 颗电容。以 14 个明确 NC、两条双向信号及三条共享轨测试分页，未做硬件功能验证。第二组特意把小电路分为三页以测试一发多收和双向总线，实际使用可合并。两组均核对全项目图例及逐页分段表。用内存副本分别模拟漏页、丢失 NC、端口反向、页眉被改、JLCEDA 端点被改、PADS 端点被改、图例被改，七种错误均被拒绝。
+
+离线回归用 `python3 -m unittest discover -s tests -p test_sheets.py` 和 `node --test tests/test_sheets_js.js`。只读检查通过 `sheet-check`，使用方式见[分页规则](../references/paging.md)。
+
+## v1.8.1 旧输入升级回归
+
+在独立测试目录用 v1.8.0 发布包首次预览。旧逐脚表把 USB-C 和无源晶振声明为 ic，没有 sheets 或 portSources。复现 P02 J1 的 USB_VBUS 符号框 [70, 629, 82, 636] 与 GND 水平线相交。使用 v1.8.1 发布包、同一目录、相同输入和基线执行只读检查与限定升级。累计两次预览、一次建图。专业版 4.1.128 保存、重开并逐页查看实际 PNG 后，用原始逐脚表独立 verify 一致。
+
+| 自动页序 | 器件 | 引脚 | 导出线段 | 文字检查 |
+|---|---:|---:|---:|---:|
+| 输入与电源转换 | 14 | 45 | 53 | 104 |
+| 核心电路 | 23 | 152 | 169 | 215 |
+
+保留全部 63 个网络。两页各有两个 BI 端口，三条共享电源或地网在页眉列出。检查晶振和两颗负载电容在同一功能框实接，USB-C 的 CC 下拉与串阻归属输入页。该输入原有的封装内 Flash 引脚引出及 SBU 共网未经修正，仅供布局回归，不作为硬件参考设计。项目文件和独立需求未打入运行包。
+
+## v1.9.0 同目录多轮新绘
+
+在专业版 4.1.128 下用最终发布包创建小型存储电路。将测试工程归档后，保留其预览及日志，同一目录换用三页设计及对应的独立需求。status 同时返回 finished 与 nextAction=new-design。第二次 auto 保留第一轮的账本摘要，自动在 .bonsai/runs/2 生成新记录，两轮各使用一次预览及一次建图。
+
+第二轮实际生成主控与时钟、电源与 USB、Flash 与接口三页，各 21、15、14 件，端口数分别为 13、2、11。共 50 件、39 网、184 脚，含 32 个显式 NC。保存、重开、原输入独立 verify 及三页 PNG 查看完成。检查范围为布局和输入一致性，未验证硬件性能。
+
+另外在回读数据副本上分别隐藏共网符号 RF_IN 的名称、改变端口方向、删除端口，三种错误均被拒绝。保留同网端口时不要求额外的电源符号属性。
